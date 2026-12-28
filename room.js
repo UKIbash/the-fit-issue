@@ -198,7 +198,7 @@ function printKit(){
 }
 const imageReady=async url=>{const im=new Image();im.src=url;await im.decode();return im};
 async function makeCard(canvas,p,fit){
- const [qr,logo,photo]=await Promise.all([imageReady('./assets/'+p.id+'-qr.png'),imageReady('./assets/surma.svg'),imageReady('./assets/'+p.id+'.jpg'),document.fonts.ready]);
+ const [qr,logo,photo]=await Promise.all([imageReady('./assets/'+p.id+'-qr.png'),imageReady('./assets/surma.svg'),imageReady('./assets/'+p.id+'.jpg'),...[400,500,600].map(w=>document.fonts.load(w+' 32px Outfit'))]);
  const ctx=canvas.getContext('2d');canvas.width=1200;canvas.height=810;
  ctx.fillStyle='#fffaf2';ctx.fillRect(0,0,1200,810);
  const w=452;const cropped=photo.height*w/810;

@@ -22,5 +22,5 @@ Serve the repository root with any static web server. The site needs no build st
 
 [Surma](https://surma.in/) provides the wordmark, catalogue photographs, product details and sizing references for [Silver Hoops](https://surma.in/products/silver-hoops-kurta-set-in-lilac), [Sudoku Farshi](https://surma.in/products/sudoku-farshi-sets-in-sage-green) and [Sticky Note](https://surma.in/products/sticky-notes-set-in-zesty-green). All brand assets belong to their respective owners. The shop floor and fitting room are concept images created with OpenAI ImageGen. The project has no official affiliation with Surma.
 
-[Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) and [Montserrat](https://github.com/google/fonts/tree/main/ofl/montserrat) come from Google Fonts. The OFL licence files are included in assets.
+[Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) and [Montserrat](https://github.com/google/fonts/tree/main/ofl/montserrat) come from Google Fonts. For consistent rendering, the site uses static WOFF2 subsets generated from the variable originals with FontTools. The OFL licence files are included in assets.
 
