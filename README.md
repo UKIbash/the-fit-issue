@@ -52,6 +52,8 @@ For a paper test, close the card and check that neither size shows. Open it and 
 
 ## Test the shop window
 
+[Make the moving window on A4](https://ukibash.github.io/the-fit-issue/window-model.pdf). Cut the two short slots beside the L. Thread the first strip through the yellow tag so the pants can change from M to L. The kurta stays on M. Ask a first-time viewer what changed and how much the set costs. When L sells out, try the M and S strip. This paper version uses a slider to test what someone notices. The shop proposal uses a two-sided panel. Check distance, reflections and the price sign separately at full size.
+
 [Open the A4 trial sheet](https://ukibash.github.io/the-fit-issue/window-test.pdf). Print one copy or use a PDF reader that saves form entries. The sheet is blank and the calculations are manual.
 
 Keep Silver Hoops, its price and the service inside the shop the same. For four Tuesdays and four Saturdays, follow the two window displays on the sheet. One observer counts approaches and entries for 20 minutes at noon and again at 5 pm. Use only those same intervals to calculate the street entry rate.
