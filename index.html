@@ -14,10 +14,10 @@
   <link rel="preload" href="./assets/outfit-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/montserrat-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.css?edition=17">
-  <link rel="stylesheet" href="./walk.css?edition=20">
-  <script src="./walk.js?edition=19" defer></script>
+  <link rel="stylesheet" href="./walk.css?edition=21">
+  <script src="./walk.js?edition=21" defer></script>
   <script src="./till.js?edition=17" defer></script>
-  <script src="./room.js?edition=19" defer></script>
+  <script src="./room.js?edition=21" defer></script>
 </head>
 <body>
   <header class="mast">
@@ -34,16 +34,18 @@
   <main id="walk" hidden aria-label="Store walkthrough"></main>
   <main id="stage" aria-label="Fitting room and shop floor">
     <div class="visual" id="visual">
-      <img class="portrait" src="./assets/hoops.jpg" id="hero" alt="Silver Hoops kurta set in Lilac" fetchpriority="high">
       <div class="location" id="location">Room 02</div>
       <button class="enlarge" data-act="enlarge" aria-label="View full product photo" aria-haspopup="dialog">
         <span><svg class="icon" aria-hidden="true"><use href="#expand"/></svg></span>
       </button>
       <div id="photos" role="group" aria-label="Product photos"></div>
-      <div id="tags" aria-hidden="true">
-        <div class="tie"><svg viewBox="0 0 200 208" fill="none"><path d="M59 61C61 34 168 -6 170 29C172 62 60 38 117 -12M139 82Q139 57 104 29" stroke="#1c1818" stroke-width="4" stroke-linecap="round"/></svg></div>
-        <div class="tag kurta"><i></i><span>Kurta</span><strong id="k">M</strong></div>
-        <div class="tag pants"><i></i><span>Pants</span><strong id="p">L</strong></div>
+      <div class="tags-frame">
+        <button id="reload-photos" class="link" data-act="reload-photos" hidden>Retry photos</button>
+        <div id="tags" aria-hidden="true">
+          <div class="tie"><svg viewBox="0 0 200 208" fill="none"><path d="M59 61C61 34 168 -6 170 29C172 62 60 38 117 -12M139 82Q139 57 104 29" stroke="#1c1818" stroke-width="4" stroke-linecap="round"/></svg></div>
+          <div class="tag kurta"><i></i><span>Kurta</span><strong id="k">M</strong></div>
+          <div class="tag pants"><i></i><span>Pants</span><strong id="p">L</strong></div>
+        </div>
       </div>
     </div>
     <div id="panel"><noscript>Enable JavaScript to try the fitting room.</noscript></div>

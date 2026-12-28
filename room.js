@@ -76,6 +76,49 @@ const captions={
   blue:['Blue kurta and tapered salwar','Side pocket and chambray weave','Collar and rolled sleeves']
 };
 const photoAlt=i=>product.name+' in '+product.colour+'. '+captions[product.id][i]+'.';
+// A failed catalogue asset must never look like a missing garment.
+const photoMisses=new Set();
+// Defer the catalogue until the fitting is visible on direct links to the window or plan.
+const hero=new Image();
+hero.id='hero';
+hero.className='portrait';
+const photoOrder=()=>[0,1,2].filter(i=>!photoMisses.has(idPhoto(i)));
+const staffImage=()=>['./assets/floor.jpg','./assets/plan.jpg'].find(src=>!photoMisses.has(src));
+function retryPhotos(){
+ if(!photoMisses.size)return;
+ const focus=document.activeElement===$('#reload-photos');
+ photoMisses.clear();
+ updateVisual();
+ if(modal.open&&$('#uncropped'))displayPhoto(0);
+ if(focus) $('.enlarge').focus({preventScroll:true});
+}
+function handlePhotoLoss(e){
+ const im=e.target;
+ if(!(im instanceof HTMLImageElement)||!im.isConnected||!im.complete||im.naturalWidth)return;
+ if(im.matches('#hero,#photos img,#uncropped')){
+   const src=im.getAttribute('src');
+   if(!src||photoMisses.has(src))return;
+   photoMisses.add(src);
+   const onPhoto=document.activeElement?.matches('.enlarge,[data-photo]');
+   updateVisual();
+   if(modal.open&&$('#uncropped'))displayPhoto(0);
+   if(onPhoto&&!modal.open){
+     const control=$('.enlarge').hidden?$('#reload-photos'):$('#photos [aria-pressed="true"]')||$('.enlarge');
+     if(!control.hidden)control.focus({preventScroll:true});
+   }
+ }else if(im.closest('.table-photos')){
+   recoverTablePhoto(im);
+ }else if(im.matches('.choice img')){
+   const swatch=document.createElement('i');
+   swatch.className='look-colour';
+   swatch.style.backgroundColor=products[+im.parentElement.dataset.look].tint;
+   im.replaceWith(swatch);
+ }else if(im.matches('.guidephoto,.demo-guide .pocket img')){
+   im.remove();
+ }
+}
+document.addEventListener('error',handlePhotoLoss,true);
+window.addEventListener('online',retryPhotos);
 const missingIn=arr=>arr.filter(i=>missing[pi][i].has(want[i]));
 const displayedStyle=()=>view==='table'?tableCut:walks()?0:pi;
 const oneMissing=(index,original)=>{for(const i of [1,0])for(const n of missing[index][i])if(n!==original[i])return [i,n];return null};
@@ -91,20 +134,35 @@ function moveToStart(el){
 }
 function animate(el,name){el.classList.remove(name);void el.offsetWidth;el.classList.add(name)}
 function updateVisual(){
- const staff=view==='staff',hero=$('#hero'),loc=$('#location'),gallery=$('#photos');
- const src=staff?'./assets/floor.jpg':idPhoto(pic);
- $('#visual').classList.toggle('staff-visual',staff);
- if(hero.getAttribute('src')!==src){hero.src=src;animate(hero,'photo-show')}
- hero.classList.toggle('closeup',!staff&&pic===1);hero.classList.toggle('other',!staff&&pic===2);hero.alt=staff?'Concept for the shop floor at Surma':photoAlt(pic);
- hero.classList.toggle('hem',!staff&&pic===1&&['hoops','farshi'].includes(product.id));
- $('.enlarge').hidden=staff;
- loc.textContent=staff?'Shop floor':'Room 02';
- $('#tags').hidden=staff;gallery.hidden=staff;
- gallery.innerHTML=staff?'':captions[product.id].map((caption,i)=>'<button aria-label="'+caption+'" data-photo="'+i+'" aria-pressed="'+(i===pic)+'"><img alt="" src="'+idPhoto(i)+'"></button>').join('');
- let shown=stage==='review'?trying:['done','out'].includes(stage)?wear:want;
- ['#k','#p'].forEach((t,i)=>{let el=$(t);if(el.textContent!==shown[i])animate(el.parentElement,'flash');el.textContent=shown[i];el.dataset.chars=shown[i].length});
  document.querySelectorAll('nav [data-act]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.act===(walks()?'window':view))));
  $('#count').hidden=!pending();
+ hero.fetchPriority=walks()?'low':'high';
+ if(walks())return;
+ const staff=view==='staff',loc=$('#location'),gallery=$('#photos'),visual=$('#visual');
+ if(!hero.isConnected)visual.prepend(hero);
+ const order=staff?[]:photoOrder();
+ if(!staff&&!order.includes(pic))pic=order.includes(2)?2:order[0]??0;
+ const src=staff?staffImage():order.length?idPhoto(pic):null;
+ visual.classList.toggle('staff-visual',staff);
+ visual.classList.toggle('no-photo',!src);
+ hero.hidden=!src;
+ if(!src)hero.removeAttribute('src');
+ else if(hero.getAttribute('src')!==src){hero.src=src;animate(hero,'photo-show')}
+ hero.classList.toggle('closeup',!staff&&pic===1);hero.classList.toggle('other',!staff&&pic===2);hero.alt=staff?'Concept for the shop floor at Surma':photoAlt(pic);
+ hero.classList.toggle('hem',!staff&&pic===1&&['hoops','farshi'].includes(product.id));
+ if(staff&&src==='./assets/plan.jpg')hero.alt='Illustrated plan of the shop floor at Surma';
+ $('.enlarge').hidden=staff||!src;
+ $('#reload-photos').hidden=staff||!!src;
+ loc.textContent=staff?'Shop floor':'Room 02';
+ $('#tags').hidden=staff;gallery.hidden=order.length<2;
+ const key=product.id+':'+order.join('');
+ if(gallery.dataset.shots!==key){
+   gallery.dataset.shots=key;
+   gallery.innerHTML=gallery.hidden?'':order.map(i=>'<button aria-label="'+captions[product.id][i]+'" data-photo="'+i+'"><img alt="" src="'+idPhoto(i)+'"></button>').join('');
+ }
+ gallery.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.photo===pic)));
+ let shown=stage==='review'?trying:['done','out'].includes(stage)?wear:want;
+ ['#k','#p'].forEach((t,i)=>{let el=$(t);if(el.textContent!==shown[i])animate(el.parentElement,'flash');el.textContent=shown[i];el.dataset.chars=shown[i].length});
 }
 const radioState=selected=>'role="radio" aria-checked="'+selected+'" tabindex="'+(selected?'0':'-1')+'"';
 function selectRow(i){
@@ -263,7 +321,8 @@ function printKit(){
 }
 const imageReady=async url=>{const im=new Image();im.src=url;await im.decode();return im};
 async function loadCardArt(p){
- return Promise.all([imageReady('./assets/'+p.id+'-qr.png'),imageReady('./assets/surma.svg'),imageReady('./assets/'+p.id+'.jpg'),imageReady('./assets/'+p.id+'-detail.jpg').catch(()=>null),...[400,500,600].map(w=>document.fonts.load(w+' 32px Outfit'))]);
+ const front=imageReady('./assets/'+p.id+'.jpg').catch(()=>imageReady('./assets/'+p.id+'-fit.jpg'));
+ return Promise.all([imageReady('./assets/'+p.id+'-qr.png'),imageReady('./assets/surma.svg'),front,imageReady('./assets/'+p.id+'-detail.jpg').catch(()=>null),...[400,500,600].map(w=>document.fonts.load(w+' 32px Outfit'))]);
 }
 function makeCard(canvas,p,fit,[qr,logo,photo,detail]){
  const ctx=canvas.getContext('2d');canvas.width=1200;canvas.height=810;
@@ -302,11 +361,23 @@ function showPhoto(){
 function displayPhoto(step){
  const image=$('#uncropped');
  if(!modal.open||!image)return;
- const names=captions[product.id];
- pic=(pic+step+names.length)%names.length;
+ const names=captions[product.id],order=photoOrder();
+ if(!order.length){
+   modal.close();
+   $('#reload-photos').focus({preventScroll:true});
+   announce('Photos unavailable. You can still choose a size.');
+   return;
+ }
+ const pos=(Math.max(order.indexOf(pic),0)+step+order.length)%order.length;
+ pic=order[pos];
  image.alt=photoAlt(pic);
- image.src=idPhoto(pic);
- $('#photo-label').textContent=(pic+1)+' / '+names.length+' · '+names[pic];
+ if(image.getAttribute('src')!==idPhoto(pic))image.src=idPhoto(pic);
+ const single=order.length===1;
+ for(const arrow of modal.querySelectorAll('.whole-photo button')){
+   if(single&&document.activeElement===arrow)modal.querySelector('.close').focus();
+   arrow.hidden=single;
+ }
+ $('#photo-label').textContent=(pos+1)+' / '+order.length+' · '+names[pic];
  if(step)updateVisual();
 }
 function showCard(){
@@ -385,7 +456,7 @@ document.addEventListener('click',async e=>{
     draw({still:true,focus:'[data-match="'+i+'"][data-fit="'+d.fit+'"]'});
     announce('Your pairing. '+pair(trying));return;
  }
- if(d.photo!==undefined){pic=+d.photo;updateVisual();$('[data-photo="'+pic+'"]').focus({preventScroll:true});return}
+ if(d.photo!==undefined){pic=+d.photo;updateVisual();$('[data-photo="'+pic+'"]')?.focus({preventScroll:true});return}
  if(d.piece!==undefined&&stage==='choose'){
     fitEdited=true;
     want[+d.piece]=d.size;draw({still:true,focus:'[data-piece="'+d.piece+'"][data-size="'+d.size+'"]'});announce('Selected '+pair(want));return;
@@ -394,7 +465,8 @@ document.addEventListener('click',async e=>{
  switch(a){
  case 'resume':modal.close();view='shopper';schedule();return draw({toTop:true});
  case 'guide':return showGuide();
- case 'enlarge':if(view==='shopper')showPhoto();return;
+ case 'enlarge':if(view==='shopper'&&photoOrder().length)showPhoto();return;
+ case 'reload-photos':retryPhotos();return;
  case 'previous-photo':return displayPhoto(-1);
  case 'next-photo':return displayPhoto(1);
  case 'fit':return dialog(product.name+' fit','<img class="guidephoto" src="'+idPhoto(1)+'" alt="Detail of '+product.name+'"><p class="copy">'+product.cut+'</p>'+quick(button('dismiss','Back to the fitting room'))+quiet(productLink('See Surma’s size guide','link')));
@@ -466,6 +538,7 @@ function protectFitting(){
  return true;
 }
 function resetVisit(){
+ photoMisses.clear();
  const route=location.hash.slice(1);
  start(route==='kurta'?blueIndex:0,true);
  if(isWalk(route))view=route;

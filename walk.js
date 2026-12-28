@@ -120,12 +120,23 @@ function switchTable(i){
  $('#other-cut').textContent=i?'Compare the tapered cut':'Compare the wide cut';
  $('#take-in').textContent='Try '+p.name;
 }
+function recoverTablePhoto(im){
+ const photos=im.closest('.table-photos');
+ im.hidden=true;
+ photos.classList.add(im.closest('.table-scene')?'no-floor':'no-detail');
+ $('#walk.table .lead').textContent='Choose a cut to compare the fit of the two sets.';
+ const focused=photos.querySelector('button:focus');
+ if(focused&&!focused.getClientRects().length){
+   const target=[...photos.querySelectorAll('button[aria-pressed="true"]')].find(b=>b.getClientRects().length);
+   target?.focus({preventScroll:true});
+ }
+}
 function showTable(){
  return '<div class="table-photos"><div class="table-scene"><img src="./assets/floor.jpg" alt="Proposed touch table with the lilac tapered salwar beside wide sage checks.">'+
  cutNames.map((name,i)=>'<button class="pick-cut" data-cut="'+i+'" aria-label="Compare the '+name.toLowerCase()+' cut">'+name+'</button>').join('')+
  '</div><div class="samples" role="group" aria-label="Compare the hems in Surma’s catalogue">'+
- '<button class="hem-button" data-cut="0" aria-label="Choose the tapered lilac salwar"><img src="./assets/hoops-detail.jpg" alt="The Silver Hoops salwar narrows at the ankle"></button>'+
- '<button class="hem-button" data-cut="1" aria-label="Choose the wide checked farshi"><img src="./assets/farshi-detail.jpg" alt="The wide Sudoku Farshi trousers fall over the shoes"></button></div></div>'+
+ '<button class="hem-button" data-cut="0" aria-label="Choose the tapered lilac salwar"><img src="./assets/hoops-detail.jpg" alt="The Silver Hoops salwar narrows at the ankle"><span class="cut-name">Tapered</span></button>'+
+ '<button class="hem-button" data-cut="1" aria-label="Choose the wide checked farshi"><img src="./assets/farshi-detail.jpg" alt="The wide Sudoku Farshi trousers fall over the shoes"><span class="cut-name">Wide</span></button></div></div>'+
  '<div class="welcome">'+small('window','Back to the window')+
  '<h1>Which shoes would you wear with these?</h1>'+
  '<p class="lead">Compare the hems in Surma’s photos. Tap either pair to choose a cut.</p>'+
@@ -137,7 +148,6 @@ function presentStore(options){
  $('#stage').hidden=browsing;
  const cardTool=$('.tools [data-act="card"]');
  cardTool.hidden=browsing;
- $('#hero').fetchPriority=browsing?'low':'high';
  const walk=$('#walk');
  walk.hidden=!browsing;
  if(!browsing){walk.replaceChildren();return false}

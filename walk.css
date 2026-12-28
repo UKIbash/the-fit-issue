@@ -583,3 +583,37 @@
   #panel:has(.productline) .details{order:1;margin-top:.5rem}
   #panel:has(.productline) .fitnote{order:1;margin-top:.3rem}
 }
+/* If photos fail, keep the active pair readable and the rest of the visit usable. */
+@media screen {
+  .tags-frame{display:contents}
+  #visual.no-photo{background:#54222f}
+  #visual.no-photo .tags-frame{display:block;position:absolute;inset:0;container:blank / size}
+  #stage #visual.no-photo #tags{
+    width:min(79cqw,calc(93cqh - 44px),440px);right:50%;top:0;
+    transform:translateX(50%);container:tags / inline-size
+  }
+  #visual.no-photo .tag span{font-size:8.3cqw}
+  #visual.no-photo .tag strong{font-size:21cqw}
+  #visual.no-photo .tag strong[data-chars="2"]{font-size:16cqw}
+  #visual.no-photo .tag strong[data-chars="3"]{font-size:14cqw}
+  #visual.no-photo .tag strong[data-chars="4"]{font-size:11cqw}
+  #reload-photos{position:absolute;left:50%;transform:translateX(-50%);top:min(87cqw + 5px,100% - 44px,490px);color:var(--paper);font-size:min(.96rem,6.7cqw);height:44px;white-space:nowrap;padding:0 6px}
+  #reload-photos:focus-visible{outline-color:var(--butter);outline-offset:-3px}
+  #visual.no-photo .location{display:none}
+  #stage:has(.no-photo.staff-visual){display:flex;align-items:center;justify-content:center;flex-direction:column}
+  #stage .no-photo.staff-visual{display:none}
+  #photo-label:has(+ [hidden]){grid-column:1/-1}
+  .look-colour{display:block;width:clamp(28px,13%,60px);aspect-ratio:4/5;flex:none}
+  .demo-guide .pocket:not(:has(img)){display:block}
+  .table-photos.no-floor,.table-photos.no-detail{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .table-photos.no-detail:not(.no-floor) .samples,.table-photos.no-floor .table-scene{display:none}
+  .table-photos.no-floor .samples{grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(2,minmax(0,1fr))}
+  .no-floor .hem-button{container:hem / inline-size;background:#ddcbf0;transition:none}
+  .no-floor .hem-button[data-cut="1"]{background:#c3c8a6}
+  .no-floor .hem-button[aria-pressed="true"]::after{box-shadow:inset 0 0 0 5px var(--wine)}
+  .cut-name{display:none}
+  .no-floor .cut-name{display:block;position:absolute;top:60%;left:50%;transform:translate(-50%,-50%);background:var(--paper);color:var(--ink);font:500 min(1.22rem,10cqw)/1.25 var(--type);padding:.65em 1em}
+  .no-floor .hem-button[aria-pressed=true] .cut-name{background:var(--butter)}
+  .no-floor .hem-button:focus-visible{outline:3px solid var(--ink);outline-offset:-9px}
+  .no-floor .hem-button img[hidden]+.cut-name{top:50%}
+}
