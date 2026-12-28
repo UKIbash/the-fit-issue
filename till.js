@@ -42,7 +42,7 @@ function renderTill(previous){
  '<p class="tip">Demo till only. No payment or order.</p>';
  if(previous!==undefined){
   const next=both?'[data-act="wrap"]':'[data-scan="'+missing+'"]';
-  receipt.querySelector(next)?.focus({preventScroll:true});
+  revealFocus(receipt.querySelector(next));
   announce(till.alert+' '+(both?'One set, '+product.price:''));
  }
 }
@@ -68,7 +68,7 @@ function tillAction(b){
    line('Kurta',wear[0])+line('Pants',wear[1])+'<div class="total">'+line('1 set',product.price)+'</div><p class="demo-stamp">Sample only. No payment taken.</p></div>'+
    '<p class="copy">Both sizes stay together on one receipt. The pieces you tried and returned go back to their own drawers.</p>'+
    quick(button('card','My fit card'),button('resume','Back to fitting','button secondary')));
-   modal.querySelector('.close').focus({preventScroll:true});announce('Sample receipt. One set '+product.price+'. No payment taken.');
+   revealFocus(modal.querySelector('.close'));announce('Sample receipt. One set '+product.price+'. No payment taken.');
    return true;
  }
  return false;

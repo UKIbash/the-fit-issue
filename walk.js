@@ -122,8 +122,7 @@ function presentStore(options){
  if(options.toTop){
    const target=walk.querySelector(plan?'.pin[aria-pressed="true"]':'h1');
    if(!plan)target.tabIndex=-1;
-   target.focus({preventScroll:true});
-   window.scrollTo({top:0,behavior:'instant'});
+   moveToStart(target);
  }
  return true;
 }
@@ -137,7 +136,7 @@ function walkAction(act,data){
    if(i===stops.length){view='shopper';draw({toTop:true});return true}
    if(!stops[i])return true;
    setStop(i);
-   if(act==='plan-back'&&!i)$('[data-act="plan-next"]').focus({preventScroll:true});
+   if(act==='plan-back'&&!i)revealFocus($('[data-act="plan-next"]'));
    animate($('#stop-story'),'photo-show');
    return true;
  }

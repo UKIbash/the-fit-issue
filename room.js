@@ -67,12 +67,25 @@ function decideFit(next){
  wear=[...next];want=[...wear];stage='done';
 }
 const idPhoto=i=>'./assets/'+product.id+['','-detail','-fit'][i]+'.jpg';
+const captions={
+  hoops:['Lilac kurta and tapered salwar','Pleats at the ankle','Front view with sleeves rolled up'],
+  farshi:['Short kurta and wide farshi','The checked hem over flats','Curved hem and button placket'],
+  note:['Long kurta and cropped pants','Wide collar and side slit','Front view with sleeves down'],
+  blue:['Blue kurta and tapered salwar','Side pocket and chambray weave','Collar and rolled sleeves']
+};
+const photoAlt=i=>product.name+' in '+product.colour+'. '+captions[product.id][i]+'.';
 const missingIn=arr=>arr.filter(i=>missing[pi][i].has(want[i]));
 const displayedStyle=()=>view==='table'?tableCut:walks()?0:pi;
 const oneMissing=(index,original)=>{for(const i of [1,0])for(const n of missing[index][i])if(n!==original[i])return [i,n];return null};
 function announce(message){$('#reader').textContent=message}
-function moveToStart(){
-  if(matchMedia('(max-width:800px)').matches)window.scrollTo({top:0,behavior:'instant'});
+function revealFocus(el){
+ if(!el)return;
+ el.focus({preventScroll:true});
+ el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+}
+function moveToStart(el){
+ window.scrollTo({top:0,behavior:'instant'});
+ revealFocus(el);
 }
 function animate(el,name){el.classList.remove(name);void el.offsetWidth;el.classList.add(name)}
 function updateVisual(){
@@ -80,10 +93,12 @@ function updateVisual(){
  const src=staff?'./assets/floor.jpg':idPhoto(pic);
  $('#visual').classList.toggle('staff-visual',staff);
  if(hero.getAttribute('src')!==src){hero.src=src;animate(hero,'photo-show')}
- hero.classList.toggle('closeup',!staff&&pic===1);hero.classList.toggle('other',!staff&&pic===2);hero.alt=staff?'Concept for the shop floor at Surma':product.name+' in '+product.colour+['',' fabric detail',' on the model'][pic];
+ hero.classList.toggle('closeup',!staff&&pic===1);hero.classList.toggle('other',!staff&&pic===2);hero.alt=staff?'Concept for the shop floor at Surma':photoAlt(pic);
+ hero.classList.toggle('hem',!staff&&pic===1&&['hoops','farshi'].includes(product.id));
+ $('.enlarge').hidden=staff;
  loc.textContent=staff?'Shop floor':'Room 02';
  $('#tags').hidden=staff;gallery.hidden=staff;
- gallery.innerHTML=staff?'':[0,1,2].map(i=>'<button aria-label="'+['Full look','Fabric detail','Alternate view'][i]+'" data-photo="'+i+'" aria-pressed="'+(i===pic)+'"><img alt="" src="'+idPhoto(i)+'"></button>').join('');
+ gallery.innerHTML=staff?'':captions[product.id].map((caption,i)=>'<button aria-label="'+caption+'" data-photo="'+i+'" aria-pressed="'+(i===pic)+'"><img alt="" src="'+idPhoto(i)+'"></button>').join('');
  let shown=stage==='review'?trying:['done','out'].includes(stage)?wear:want;
  ['#k','#p'].forEach((t,i)=>{let el=$(t);if(el.textContent!==shown[i])animate(el.parentElement,'flash');el.textContent=shown[i];el.dataset.chars=shown[i].length});
  document.querySelectorAll('nav [data-act]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.act===(walks()?'window':view))));
@@ -181,8 +196,8 @@ function draw(options={}){
  document.title=(view==='staff'?'Shop floor':'Room 02')+' · The Fit Issue for Surma';
  $panel.innerHTML=view==='shopper'?customer():staffPanel();
  if(!options.still)animate($panel,'enter');
- if(options.focus){const next=$panel.querySelector(options.focus);if(next)next.focus({preventScroll:true})}
- else if(options.toTop){moveToStart();const h=$panel.querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+ if(options.focus)revealFocus($panel.querySelector(options.focus));
+ else if(options.toTop){const h=$panel.querySelector('h1,h2');if(h)h.tabIndex=-1;moveToStart(h)}
  const focus=$panel.querySelector('h1,h2');announce(focus?.textContent||'');
  tick();
 }
@@ -256,6 +271,24 @@ async function makeCard(canvas,p,fit){
  label('Find this set on surma.in',512,672,31);label('BRICK & BOLD  /  STORE CONCEPT',512,728,22,500,'#685e55');
 }
 function dialog(title,content){clearTimeout(scheduled);dialogSeq++;$('#inside').innerHTML='<h2 id="modal-title">'+title+'</h2>'+content;if(!modal.open)modal.showModal();modal.scrollTop=0;return dialogSeq}
+function showPhoto(){
+ dialog(product.name+' / '+product.colour,'<figure class="whole-photo"><img id="uncropped" alt=""><figcaption>'+
+  '<button data-act="previous-photo" aria-label="Previous photo">'+icon('photo-arrow')+'</button>'+
+  '<p id="photo-label" role="status" aria-atomic="true"></p>'+
+  '<button data-act="next-photo" aria-label="Next photo">'+icon('photo-arrow')+'</button>'+
+  '</figcaption></figure>');
+ displayPhoto(0);
+}
+function displayPhoto(step){
+ const image=$('#uncropped');
+ if(!modal.open||!image)return;
+ const names=captions[product.id];
+ pic=(pic+step+names.length)%names.length;
+ image.alt=photoAlt(pic);
+ image.src=idPhoto(pic);
+ $('#photo-label').textContent=(pic+1)+' / '+names.length+' · '+names[pic];
+ if(step)updateVisual();
+}
 function showCard(){
  const n=dialog('My fit card','<canvas id="cardart" width="1200" height="810" aria-label="'+product.name+' '+pair()+'"></canvas><p class="copy">'+(stage!=='done'&&changed().length?'This card shows your original sizes. Confirm which pieces you’re keeping to update it.':'The code opens the set on Surma’s site. Your sizes stay on the card.')+'</p>'+
  quick('<button class="button" data-act="download" disabled>Save as image</button>',button('print','Print fitting kit','button secondary'))+quiet(productLink('View this set on Surma','link')));
@@ -288,6 +321,10 @@ function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="c
 function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The shop window, floor plan, fabric table and curtain pocket are AI concept images made for this study. The plan shows a proposed layout without a fixed scale.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
 modal.addEventListener('close',()=>{if(!modal.open){dialogSeq++;schedule()}});
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+modal.addEventListener('keydown',e=>{
+ if(!$('#uncropped')||e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();displayPhoto(e.key==='ArrowRight'?1:-1);
+});
 $panel.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||!e.target.matches('[role="radio"]'))return;
  const row=[...e.target.closest('[role="radiogroup"]').querySelectorAll('[role="radio"]')];
@@ -319,6 +356,9 @@ document.addEventListener('click',async e=>{
  switch(a){
  case 'resume':modal.close();view='shopper';schedule();return draw({toTop:true});
  case 'guide':return showGuide();
+ case 'enlarge':if(view==='shopper')showPhoto();return;
+ case 'previous-photo':return displayPhoto(-1);
+ case 'next-photo':return displayPhoto(1);
  case 'fit':return dialog(product.name+' fit','<img class="guidephoto" src="'+idPhoto(1)+'" alt="Detail of '+product.name+'"><p class="copy">'+product.cut+'</p>'+quick(button('dismiss','Back to the fitting room'))+quiet(productLink('See Surma’s size guide','link')));
  case 'dismiss':return modal.close();
  case 'card':return showCard();
