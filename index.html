@@ -5,28 +5,33 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#faf7f1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="Try a private size swap, see how the shop team responds and take your pairing home. An independent BRICK & BOLD retail prototype for Surma.">
-  <meta property="og:title" content="The Fit Issue | Room 02">
+  <meta name="description" content="Flip the window tag, compare two cuts and request a private size swap. An independent BRICK &amp; BOLD retail prototype for Surma.">
+  <meta property="og:title" content="The Fit Issue | A walk through Surma">
+  <meta property="og:image" content="https://ukibash.github.io/the-fit-issue/assets/window.jpg">
   <meta property="og:description" content="Choose a kurta and pants size separately in this BRICK & BOLD fitting room concept.">
   <title>Room 02 · The Fit Issue for Surma</title>
   <link rel="icon" href="./assets/tag.svg">
   <link rel="preload" href="./assets/outfit.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="./assets/montserrat.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./room.js" defer></script>
+  <link rel="stylesheet" href="./style.css?edition=2">
+  <link rel="stylesheet" href="./walk.css?edition=2">
+  <script src="./walk.js?edition=2" defer></script>
+  <script src="./room.js?edition=2" defer></script>
 </head>
 <body>
   <header class="mast">
     <div class="bar">
       <img src="./assets/surma.svg" class="logo" alt="Surma, Everyday Beautiful">
       <nav aria-label="Demo view">
+        <button data-act="window" aria-pressed="false"><svg class="icon"><use href="#door"/></svg>Walk in</button>
         <button data-act="shopper" aria-pressed="true"><svg class="icon"><use href="#hanger"/></svg>Fitting room</button>
         <button data-act="staff" aria-pressed="false"><svg class="icon"><use href="#shop"/></svg>Shop floor<span id="count" hidden>1</span></button>
       </nav>
       <div class="tools"><button data-act="card" aria-label="My fit card"><svg class="icon"><use href="#wallet"/></svg><span>My fit card</span></button><button class="help" aria-label="How to try the demo" data-act="guide"><svg class="icon"><use href="#question"/></svg></button></div>
     </div>
   </header>
-  <main id="stage">
+  <main id="walk" hidden aria-label="Store walkthrough"></main>
+  <main id="stage" aria-label="Fitting room and shop floor">
     <div class="visual" id="visual">
       <img class="portrait" src="./assets/hoops.jpg" id="hero" alt="Silver Hoops kurta set in Lilac" fetchpriority="high">
       <div class="location" id="location">Room 02</div>
@@ -48,6 +53,7 @@
   <p role="status" aria-live="polite" id="reader" class="sr"></p>
   <article id="paper"></article>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="door" viewBox="0 0 24 24"><path d="M3 21h18M5 21V4h14v17M6 4l9-2v20l-9-1m6-10v2"/></symbol>
     <symbol id="hanger" viewBox="0 0 24 24"><path d="M9.5 6a2.5 2.5 0 1 1 3.7 2.2q-1.2.6-1.2 2v.4L2.7 16A1.5 1.5 0 0 0 3.5 19h17a1.5 1.5 0 0 0 .8-3L12 10.6"/></symbol>
     <symbol id="shop" viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6M4.5 13v7h15v-7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 10l1-6m5 6-1-6m-4 16v-5h4v5"/></symbol>
     <symbol id="wallet" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h6m-6 4h4m6.5-4 2 2-2 2-2-2z"/></symbol>

@@ -4,9 +4,11 @@ An independent fitting room concept for the BRICK & BOLD design competition. Thi
 
 ## Try it
 
-Start in Room 02 with Silver Hoops. Request L pants to keep the M kurta on. Wait for the demonstration associate or switch to Shop floor and handle the request yourself. Try XL pants to see a missing size. Change sets for two other silhouettes, or save a fit card after the fitting.
+[Start in the street](https://ukibash.github.io/the-fit-issue/#window) to flip the yellow tag and step up to the fabric table. Choose a tapered salwar or a wide farshi. The outfit follows you into the fitting room.
 
-The two views share a single browser session. Switching to Shop floor pauses the automatic response. Reset clears all session state. Fit cards save locally. Their QR codes hold only the URL of the garment.
+[Start in Room 02](https://ukibash.github.io/the-fit-issue/) to go directly to Silver Hoops. Request L pants to keep the M kurta on. Wait for the demonstration associate or switch to Shop floor and handle the request yourself. Try XL pants to see a missing size. Change sets for two other silhouettes, or save a fit card after the fitting.
+
+All views share a single browser session. Switching to Shop floor pauses the automatic response. Reset clears all session state. Fit cards save locally. Their QR codes hold only the URL of the garment. Print the A4 fitting kit to try a version with a paper clip on each tag.
 
 ## Run locally
 
