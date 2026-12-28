@@ -82,6 +82,10 @@ dialog h2{font-size:2.15rem;margin:0 36px 1.4rem 0}
 .choice img{width:80px;aspect-ratio:4/5;object-fit:cover}.choice strong{display:block;font-size:1.3rem;font-weight:550}.choice .icon{margin-left:auto}.choice:hover{color:var(--wine)}
 .credits a{display:block;color:var(--wine);margin:.65rem 0}.guidephoto{height:155px;width:100%;object-fit:cover;margin-bottom:1.5rem}
 #cardart{display:block;width:100%;height:auto;margin-bottom:1rem;box-shadow:0 3px 10px #301c121a}
+.card-choice{display:flex;align-items:center;gap:.7rem;min-height:46px;font:600 1.12rem/1.24 var(--type);cursor:pointer;touch-action:manipulation}
+.card-choice input{width:1.3rem;height:1.3rem;flex:none;accent-color:var(--wine);margin:0;cursor:pointer}
+.card-choice input:focus-visible{outline:3px solid #7653b1;outline-offset:3px}
+.card-hint{margin-top:.28rem;font-size:.96rem;line-height:1.45;color:var(--mute)}
 #inside .copy:last-child{margin-bottom:0}.notice{padding:.7rem 1rem;font-size:.93rem;background:#f2e7ce;color:#55321a;margin-top:1.2rem}
 @media(min-width:1500px){#stage{grid-template-columns:46.5% 1fr}#panel{max-width:655px}}
 @media(max-height:850px) and (min-width:801px){.bar,nav button{height:68px;min-height:68px}#stage{padding:20px 0}.intro{margin-top:1.1rem}fieldset{margin-top:1.05rem}.quick{margin-top:1.3rem}.base{padding:12px 0}.visual{min-height:clamp(530px,100svh - 165px,670px)}}
@@ -150,6 +154,7 @@ h1{font-size:clamp(2.2rem,7.7vw,3.3rem)}.eyeline{font-size:.8rem}.productline{ma
   .take-home .brand{width:26mm}
   #paper .take-home h3{margin:4mm 0 .5mm;font-size:18pt;line-height:1.12;letter-spacing:-.035em}
   #paper .take-home p{font-size:10pt}
+  #paper .take-home .home-how{font-size:9.5pt;color:var(--wine);margin-top:3mm;line-height:1.18}
   .sizes-in-ink{gap:2.2mm;margin-top:4mm;font-size:11.2pt;font-weight:500}
   .sizes-in-ink span{flex:1;height:6mm;border-bottom:.25mm solid}
   .colour-home{border-left:.32mm dashed;display:flex;align-items:center;justify-content:space-evenly;text-align:center;font-size:9.5pt}

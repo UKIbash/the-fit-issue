@@ -26,6 +26,7 @@ const $panel=$('#panel'),modal=$('#modal');
 let product,pi,view,stage,wear,want,pic,manual,waitStarted,missed,missing,scheduled,chosen,served,elapsed;
 let trying,returns,cancelled,unavailableCount,inRoom,receiptShown,fitEdited;
 let dialogSeq=0;
+let omitSizes=false;
 // A missing garment stays missing until the demo resets. Use an available
 // sample as the starting pair even if the usual M is no longer in its drawer.
 const sampleOrder=['M','L','S','XL','XS','XXL','XXXL','4XL'];
@@ -37,6 +38,7 @@ function start(index=0,reset=false){
  // One fitting sample per size. Pass unused pieces back when changing sets.
  if(!reset&&inRoom&&!receiptShown)wear.forEach((size,i)=>toRail(i,size));
  inRoom=false;receiptShown=false;
+ if(reset)omitSizes=false;
  till=null;
  if(reset){
     missed=new Map();missing=products.map(p=>p.out.map(s=>new Set(s)));manual=false;
@@ -244,7 +246,8 @@ function printKit(){
   '<section><h3>03 &nbsp; Bring the swap</h3><p>On each pass, collect every tag. Say “I’ve got your tag.” Check style, colour and size in private. Return each tag with its piece.</p></section></div>';
  const card='<div class="paper-card"><section class="take-home"><div><img class="brand" alt="Surma" src="./assets/surma.svg"><strong>My fit</strong></div>'+
   '<h3>'+look.name+'</h3><p>'+look.colour+' / '+look.fabric+'</p>'+
-  '<div class="sizes-in-ink">Kurta <span></span> Pants <span></span></div></section>'+
+  '<div class="sizes-in-ink">Kurta <span></span> Pants <span></span></div>'+
+  '<p class="home-how">On surma.in, tap “Want Different Sizes”.</p></section>'+
   '<section class="colour-home"><div class="swatch-half"><div class="patch">Attach fabric here</div><strong>Match at home</strong></div>'+
   '<a href="'+source(look)+'" target="_blank" rel="noopener noreferrer"><img alt="Product QR" src="./assets/'+look.id+'-qr.png">Open this set</a></section></div>';
  $('#paper').innerHTML='<header class="print-head"><img alt="Surma" src="./assets/surma.svg"><h2>The fitting pocket</h2><strong>Room 02 &nbsp; / &nbsp; A4</strong></header>'+
@@ -254,21 +257,33 @@ function printKit(){
   '<footer class="kit-foot"><span>The Fit Issue &nbsp; / &nbsp; BRICK &amp; BOLD &nbsp; / &nbsp; Store concept</span><span>The code opens the product page without sharing sizes.</span></footer>';
 }
 const imageReady=async url=>{const im=new Image();im.src=url;await im.decode();return im};
-async function makeCard(canvas,p,fit){
- const [qr,logo,photo]=await Promise.all([imageReady('./assets/'+p.id+'-qr.png'),imageReady('./assets/surma.svg'),imageReady('./assets/'+p.id+'.jpg'),...[400,500,600].map(w=>document.fonts.load(w+' 32px Outfit'))]);
+async function loadCardArt(p){
+ return Promise.all([imageReady('./assets/'+p.id+'-qr.png'),imageReady('./assets/surma.svg'),imageReady('./assets/'+p.id+'.jpg'),imageReady('./assets/'+p.id+'-detail.jpg').catch(()=>null),...[400,500,600].map(w=>document.fonts.load(w+' 32px Outfit'))]);
+}
+function makeCard(canvas,p,fit,[qr,logo,photo,detail]){
  const ctx=canvas.getContext('2d');canvas.width=1200;canvas.height=810;
+ canvas.setAttribute('aria-label',p.name+' in '+p.colour+'. '+(fit?pair(fit):'Outfit and fabric detail, no sizes.'));
  ctx.fillStyle='#fffaf2';ctx.fillRect(0,0,1200,810);
  const w=452;const cropped=photo.height*w/810;
  ctx.drawImage(photo,(photo.width-cropped)/2,0,cropped,photo.height,0,0,w,810);
  ctx.drawImage(logo,513,57,224,63);
  const label=(txt,x,y,sz,wt=500,c='#211918')=>{ctx.fillStyle=c;ctx.font=wt+' '+sz+'px Outfit, Arial';ctx.fillText(txt,x,y)};
- label('MY FIT CARD',943,94,28,600,'#822334');
+ label(fit?'MY FIT CARD':'THE LOOK',fit?943:987,94,28,600,'#822334');
  label(p.name,510,245,76);label(p.colour+' / '+p.fabric,513,305,34,400);
  ctx.fillStyle=p.tint;ctx.fillRect(515,357,624,8);
- label('Kurta',515,442,34);label('Pants',836,442,34);
- label(fit[0],512,546,91,600);label(fit[1],834,546,91,600);
+ if(fit){
+   label('Kurta',515,442,34);label('Pants',836,442,34);
+   label(fit[0],512,546,91,600);label(fit[1],834,546,91,600);
+ }else{
+   const crop={hoops:[.49,.37,.36],farshi:[.51,.33,.42],note:[.55,.15,.61],blue:[.52,.36,.77]}[p.id];
+   const image=detail||photo,[x,y,fraction]=detail?crop:[.5,.45,.46];
+   const sw=image.width*fraction,sh=sw*180/624;
+   ctx.drawImage(image,image.width*x-sw/2,image.height*y-sh/2,sw,sh,515,388,624,180);
+ }
  ctx.imageSmoothingEnabled=false;ctx.drawImage(qr,951,588,188,188);ctx.imageSmoothingEnabled=true;
- label('Find this set on surma.in',512,672,31);label('BRICK & BOLD  /  STORE CONCEPT',512,728,22,500,'#685e55');
+ label('Find this set on surma.in',512,635,31);
+ label(fit&&fit[0]===fit[1]?'Choose '+fit[0]+' for both pieces.':'Tap “Want Different Sizes”',512,683,30,500,'#822334');
+ label('BRICK & BOLD  /  STORE CONCEPT',512,751,22,600,'#685e55');
 }
 function dialog(title,content){clearTimeout(scheduled);dialogSeq++;$('#inside').innerHTML='<h2 id="modal-title">'+title+'</h2>'+content;if(!modal.open)modal.showModal();modal.scrollTop=0;return dialogSeq}
 function showPhoto(){
@@ -290,13 +305,30 @@ function displayPhoto(step){
  if(step)updateVisual();
 }
 function showCard(){
- const n=dialog('My fit card','<canvas id="cardart" width="1200" height="810" aria-label="'+product.name+' '+pair()+'"></canvas><p class="copy">'+(stage!=='done'&&changed().length?'This card shows your original sizes. Confirm which pieces you’re keeping to update it.':'The code opens the set on Surma’s site. Your sizes stay on the card.')+'</p>'+
+ const look=product,sizes=[...wear],confirmed=stage==='done',shopper=view==='shopper';
+ const n=dialog('My fit card','<canvas id="cardart" width="1200" height="810" role="img" aria-label="Preparing your card"></canvas>'+
+ '<label class="card-choice"><input type="checkbox" id="card-sizes" autocomplete="off" '+(confirmed&&shopper&&!omitSizes?'checked ':'')+'disabled><span>'+(shopper?(confirmed?'Include my sizes':'Include the sizes in the room'):'Include sizes with her permission')+'</span></label>'+
+ '<p class="card-hint" role="status"></p>'+
  quick('<button class="button" data-act="download" disabled>Save as image</button>',button('print','Print fitting kit','button secondary'))+quiet(productLink('View this set on Surma','link')));
- makeCard($('#cardart'),product,[...wear]).then(()=>{if(n===dialogSeq&&$('#cardart'))$('[data-act=download]').disabled=false}).catch(()=>{
+ const canvas=$('#cardart'),toggle=$('#card-sizes'),save=$('#inside [data-act=download]'),hint=$('#inside .card-hint');
+ loadCardArt(look).then(art=>{
+   if(n!==dialogSeq||!modal.open||!canvas.isConnected)return;
+   function preview(){
+     const fit=toggle.checked?sizes:null;
+     makeCard(canvas,look,fit,art);
+     hint.textContent=!fit?'Save the look for a second opinion. The image and link leave out both sizes.':
+       !confirmed?'These are the sizes already in the room. Confirm your pair to save a swap.':
+       'The sizes appear on the image only. Untick to save just the look.';
+     save.textContent=fit?'Save my fit':'Save the look';
+   }
+   toggle.addEventListener('change',()=>{if(shopper)omitSizes=!toggle.checked;preview()});
+   preview();toggle.disabled=false;save.disabled=false;
+ }).catch(()=>{
    if(n!==dialogSeq||!$('#cardart'))return;
-   $('#cardart').outerHTML=slip(line(product.name,product.colour),line('Kurta',wear[0]),line('Pants',wear[1]));
-   $('#inside .copy').textContent='The image couldn’t load. Take a screenshot of these sizes or write them on the blank card in the fitting kit.';
-   $('#inside [data-act=download]').remove();
+   const details=toggle.checked?[line('Kurta',sizes[0]),line('Pants',sizes[1])]:[];
+   canvas.outerHTML=slip(line(look.name,look.colour),...details);
+   hint.textContent='The image couldn’t load. Open the set on Surma or print the blank card in the fitting kit.';
+   toggle.closest('label').remove();save.remove();
  });
 }
 function showGuide(){
@@ -371,7 +403,7 @@ document.addEventListener('click',async e=>{
    window.print();return;
  }
  case 'download':{
-   const name='fit-card-'+product.id+'.png';$('#cardart').toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000)},'image/png');return;
+   const name=($('#card-sizes').checked?'fit-card-':'look-')+product.id+'.png';$('#cardart').toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000)},'image/png');return;
  }
  case 'staff':case 'shopper':view=a;schedule();break;
  case 'reset':resetVisit();break;
@@ -404,19 +436,20 @@ document.addEventListener('click',async e=>{
  draw({toTop:true});
 });
 window.addEventListener('beforeprint',printKit);
-function previewReceipt(){
+function previewPair(route){
  if(protectFitting())return;
  if(stage!=='done'){
    // Only a fresh demonstration can use the slide's sample M/L pair.
    // Never replace a visitor's work or check out a piece marked missing.
    if(fitEdited||pi!==0||windowPick||wear[0]!=='M'||want[1]!=='L'){
-     dialog('Choose your pair first','<p class="copy">Your '+product.name+' fitting is still open. Confirm which two pieces to keep in Room 02, then take them to the till.</p>'+quick(button('resume','Return to Room 02')));
+     dialog('Choose your pair first','<p class="copy">Your '+product.name+' fitting is still open. Confirm which two pieces to keep in Room 02, then '+(route==='card'?'save your card.':'take them to the till.')+'</p>'+quick(button('resume','Return to Room 02')));
      return;
    }
    start(0);
    wear=['M','L'];want=[...wear];stage='done';
  }
- view='staff';draw({toTop:true});openTill();
+ if(route==='card'){view='shopper';draw({toTop:true});showCard()}
+ else{view='staff';draw({toTop:true});openTill()}
 }
 function protectFitting(){
  if(!pending()&&stage!=='review')return false;
@@ -443,12 +476,12 @@ function tryBlue(){
 resetVisit();
 window.addEventListener('hashchange',()=>{
  const next=location.hash.slice(1);
- if(next&&!isWalk(next)&&next!=='till'&&next!=='kurta')return;
+ if(next&&!isWalk(next)&&!['till','kurta','card'].includes(next))return;
  if(modal.open)modal.close();
  if(isWalk(next))walkAction(next,{});
  else if(next==='kurta')tryBlue();
- else if(next==='till')previewReceipt();
+ else if(next==='till'||next==='card')previewPair(next);
  else if(!next){view='shopper';schedule();draw({toTop:true})}
 });
-if(location.hash==='#till')previewReceipt();else draw();
+if(['#till','#card'].includes(location.hash))previewPair(location.hash.slice(1));else draw();
 setInterval(tick,500);
