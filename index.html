@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#faf7f1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Try a private size swap, see how the shop team responds and take your pairing home. An independent BRICK & BOLD retail prototype for Surma.">
+  <meta property="og:title" content="The Fit Issue | Room 02">
+  <meta property="og:description" content="Choose a kurta and pants size separately in this BRICK & BOLD fitting room concept.">
+  <title>Room 02 · The Fit Issue for Surma</title>
+  <link rel="icon" href="./assets/tag.svg">
+  <link rel="preload" href="./assets/outfit.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="./assets/montserrat.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./room.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="bar">
+      <img src="./assets/surma.svg" class="logo" alt="Surma, Everyday Beautiful">
+      <nav aria-label="Demo view">
+        <button data-act="shopper" aria-pressed="true"><svg class="icon"><use href="#hanger"/></svg>Fitting room</button>
+        <button data-act="staff" aria-pressed="false"><svg class="icon"><use href="#shop"/></svg>Shop floor<span id="count" hidden>1</span></button>
+      </nav>
+      <div class="tools"><button data-act="card" aria-label="My fit card"><svg class="icon"><use href="#wallet"/></svg><span>My fit card</span></button><button class="help" aria-label="How to try the demo" data-act="guide"><svg class="icon"><use href="#question"/></svg></button></div>
+    </div>
+  </header>
+  <main id="stage">
+    <div class="visual" id="visual">
+      <img class="portrait" src="./assets/hoops.jpg" id="hero" alt="Silver Hoops kurta set in Lilac" fetchpriority="high">
+      <div class="location" id="location">Room 02</div>
+      <div id="photos" role="group" aria-label="Product photos"></div>
+      <div id="tags" aria-hidden="true">
+        <div class="tie"><svg viewBox="0 0 200 208" fill="none"><path d="M59 61C61 34 168 -6 170 29C172 62 60 38 117 -12M139 82Q139 57 104 29" stroke="#1c1818" stroke-width="4" stroke-linecap="round"/></svg></div>
+        <div class="tag kurta"><i></i><span>Kurta</span><strong id="k">M</strong></div>
+        <div class="tag pants"><i></i><span>Pants</span><strong id="p">L</strong></div>
+      </div>
+    </div>
+    <div id="panel"><noscript>Enable JavaScript to try the fitting room.</noscript></div>
+  </main>
+  <div class="base">
+    <div class="mark"><strong>BRICK &amp; BOLD</strong><span>Independent retail concept for Surma</span></div>
+    <span>Demo stock only. No real orders.</span>
+    <div class="options"><button class="link" data-act="credits">Photo credits</button><button class="link" data-act="reset">Reset demo</button></div>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-content"><button class="close" aria-label="Close" data-act="dismiss"><svg class="icon"><use href="#cross"/></svg></button><div id="inside"></div></div></dialog>
+  <p role="status" aria-live="polite" id="reader" class="sr"></p>
+  <article id="paper"></article>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="hanger" viewBox="0 0 24 24"><path d="M9.5 6a2.5 2.5 0 1 1 3.7 2.2q-1.2.6-1.2 2v.4L2.7 16A1.5 1.5 0 0 0 3.5 19h17a1.5 1.5 0 0 0 .8-3L12 10.6"/></symbol>
+    <symbol id="shop" viewBox="0 0 24 24"><path d="M3 10l2-6h14l2 6M4.5 13v7h15v-7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M9 10l1-6m5 6-1-6m-4 16v-5h4v5"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h6m-6 4h4m6.5-4 2 2-2 2-2-2z"/></symbol>
+    <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9A2.5 2.5 0 1 1 13 11.4c-1 .6-1 1-1 2M12 16.5v.1"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+  </svg>
+</body>
+</html>
+
