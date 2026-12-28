@@ -50,10 +50,11 @@ const trialNotes=[
 // The physical panel has two faces. A missing piece retires its example pairing.
 function windowSizes(){
  if(missing[0][0].has('M'))return [];
- return ['M','L','S','XS','XL','XXL','XXXL','4XL'].filter(size=>!missing[0][1].has(size)).slice(0,2);
+ return sampleOrder.filter(size=>!missing[0][1].has(size)).slice(0,2);
 }
 function updateWindow(){
  const faces=windowSizes(), sign=$('#flip-letter'), tag=$('#turn-tag'), key=$('#turn-key');
+ if(!faces.length)return;
  if(!faces.includes(tagSize))tagSize=faces[0]||'M';
  const next=faces.find(s=>s!==tagSize);
  sign.textContent=tagSize;
@@ -61,12 +62,17 @@ function updateWindow(){
  tag.disabled=key.hidden=!next;
  tag.setAttribute('aria-label','Pants '+tagSize+(next?'. Flip to '+next:''));
  key.textContent=!next?'':next==='M'?'Flip back to M':'Flip the tag to '+next;
- $('#window-result').textContent=!faces.length?'We’re changing the display. Try another pairing inside.':
-  !next?'Only '+tagSize+' pants are left for this set. Compare both cuts inside.':
+ $('#window-result').textContent=!next?'Only '+tagSize+' pants are left for this set. Compare both cuts inside.':
   tagSize==='M'&&next?'Both pieces are M. Try changing just the pants.':
   'M kurta, '+tagSize+' pants. The set costs the same.';
 }
 function showWindow(){
+ if(!windowSizes().length){
+   return '<div class="window-frame"><div class="glass"><img src="./assets/floor.jpg" alt="Two sets on the fabric table inside the store."></div></div>'+
+   '<div class="welcome"><p class="place">At the window</p><h1>We’re changing the display.</h1>'+
+   '<p class="lead">The lilac M kurta is out of stock here. Step inside to try another size or compare the two cuts.</p>'+
+   button('table','Step inside')+'</div>';
+ }
  return '<div class="window-frame"><div class="glass"><img src="./assets/window.jpg" alt="Silver Hoops in Lilac. The cream kurta tag stays on M. The window reads Pick each size. ₹2,990 for the set." width="1672" height="941">'+
  '<button id="turn-tag" data-act="flip"><span id="flip-letter"></span></button></div></div>'+
  '<div class="welcome"><p class="place">At the window</p><h1>Which two are yours?</h1>'+
@@ -148,16 +154,14 @@ function walkAction(act,data){
    return true;
  }
  if(isWalk(act)){
-   if(pending()||stage==='review'){
-     dialog('One swap in progress','<p class="copy">Finish the fitting or cancel the request before starting another visit. Your current pair is still in Room 02.</p>'+quick(button('resume','Return to Room 02')));
-     return true;
-   }
+   if(protectFitting())return true;
    view=act;
  }else if(act==='take'&&view==='table'){
    if(pi!==tableCut)start(tableCut);
    view='shopper';
    // Reopen a completed fitting only when she explicitly changes the display.
    if(pi===0&&windowSizes().includes(tagSize)&&(windowPick||!inRoom||stage==='out')){
+     if(windowPick)fitEdited=true;
      want=['M',tagSize];
      if(stage!=='done'||changed().length){stage='choose';receiptShown=false}
    }

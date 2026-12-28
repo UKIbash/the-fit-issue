@@ -22,8 +22,13 @@ const line=(key,value)=>'<div class="between"><span>'+key+'</span><strong>'+valu
 const slip=(...contents)=>'<div class="slip">'+contents.join('')+'</div>';
 const $panel=$('#panel'),modal=$('#modal');
 let product,pi,view,stage,wear,want,pic,manual,waitStarted,missed,missing,scheduled,chosen,served,elapsed;
-let trying,returns,cancelled,unavailableCount,inRoom,receiptShown;
+let trying,returns,cancelled,unavailableCount,inRoom,receiptShown,fitEdited;
 let dialogSeq=0;
+// A missing garment stays missing until the demo resets. Use an available
+// sample as the starting pair even if the usual M is no longer in its drawer.
+const sampleOrder=['M','L','S','XL','XS','XXL','XXXL','4XL'];
+const sampleSize=(index,i)=>sampleOrder.find(n=>sizesFor(products[index]).includes(n)&&!missing[index][i].has(n));
+const startingPair=index=>items.map((_,i)=>sampleSize(index,i));
 function start(index=0,reset=false){
  clearTimeout(scheduled);
  // One fitting sample per size. Pass unused pieces back when changing sets.
@@ -35,16 +40,16 @@ function start(index=0,reset=false){
     served=0;tagSize='M';tableCut=0;windowPick=false;stopIndex=0;
     cancelled=0;unavailableCount=0;returns=new Map();
  }
- pi=index;product=products[pi];stage='choose';view='shopper';pic=0;wear=['M','M'];want=['M','L'];chosen=[];elapsed=null;
+ pi=index;product=products[pi];stage='choose';view='shopper';pic=0;chosen=[];elapsed=null;fitEdited=false;
+ wear=startingPair(pi);want=[...wear];
+ const swap=sampleOrder.find(n=>n!==wear[1]&&sizesFor(product).includes(n)&&!missing[pi][1].has(n));
+ if(swap)want[1]=swap;
  trying=[...wear];
 }
 function beginFitting(){
  if(inRoom)return;
  inRoom=true;
- wear.forEach((size,i)=>{
-  returns.delete(railKey(i,size));
-  missing[pi][i].delete(size);
- });
+ wear.forEach((size,i)=>returns.delete(railKey(i,size)));
 }
 const pending=()=>stage==='asked'||stage==='fetch';
 const changed=()=>items.map((_,i)=>i).filter(i=>wear[i]!==want[i]);
@@ -191,6 +196,7 @@ function collect(){chosen.forEach(i=>returns.delete(railKey(i,want[i])));stage='
 function deliver(){clearTimeout(scheduled);elapsed=Date.now()-waitStarted;served++;trying=[...want];stage='review'}
 function request(){
  chosen=changed();if(!chosen.length)return;
+ fitEdited=true;
  if(missingIn(chosen).length){
    unavailableCount++;stage='out';missingIn(chosen).forEach(i=>{let k=product.name+', '+items[i]+' '+want[i];missed.set(k,(missed.get(k)||0)+1)});
  }else{waitStarted=Date.now();stage='asked';schedule()}
@@ -252,7 +258,7 @@ function showCard(){
  });
 }
 function showGuide(){
- const index=displayedStyle(),look=products[index],original=index===pi?wear:['M','M'];
+ const index=displayedStyle(),look=products[index],original=index===pi?wear:startingPair(index);
  const miss=oneMissing(index,original);
  const available=['L','M',...sizesFor(look)].find(s=>s!==original[1]&&!missing[index][1].has(s));
  const request=available?'Keep the '+original[0]+' kurta and request '+available+' pants.':'Try a different kurta size or keep both pieces.';
@@ -267,9 +273,9 @@ function showGuide(){
  quick(button('dismiss','Back to demo'),button('print','Print fitting kit','button secondary'))+
  '<p class="tip">Both roles run on your device. Sample stock only. No orders.</p>');
 }
-function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="choice" data-look="'+j+'" aria-pressed="'+(j===pi)+'"><img src="./assets/'+p.id+'.jpg" alt=""><span><strong>'+p.name+'</strong>'+p.colour+' / '+p.price+'</span>'+(pi===j?icon('tick'):'')+'</button>').join('')+'<p class="copy">A new set starts with size M in both pieces. Save your current fit card first if you’d like to keep it.</p>')}
+function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="choice" data-look="'+j+'" aria-pressed="'+(j===pi)+'"><img src="./assets/'+p.id+'.jpg" alt=""><span><strong>'+p.name+'</strong>'+p.colour+' / '+p.price+'</span>'+(pi===j?icon('tick'):'')+'</button>').join('')+'<p class="copy">A new set starts with M where available. Save your current fit card first if you’d like to keep it.</p>')}
 function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The shop window, floor plan, fabric table and curtain pocket are AI concept images made for this study. The plan shows a proposed layout without a fixed scale.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
-modal.addEventListener('close',()=>{dialogSeq++;schedule()});
+modal.addEventListener('close',()=>{if(!modal.open){dialogSeq++;schedule()}});
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 $panel.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey||!e.target.matches('[role="radio"]'))return;
@@ -295,6 +301,7 @@ document.addEventListener('click',async e=>{
  }
  if(d.photo!==undefined){pic=+d.photo;updateVisual();$('[data-photo="'+pic+'"]').focus({preventScroll:true});return}
  if(d.piece!==undefined&&stage==='choose'){
+    fitEdited=true;
     want[+d.piece]=d.size;draw({still:true,focus:'[data-piece="'+d.piece+'"][data-size="'+d.size+'"]'});announce('Selected '+pair(want));return;
  }
  if(d.look!==undefined){modal.close();if(+d.look!==pi)start(+d.look);draw({toTop:true});return}
@@ -317,20 +324,21 @@ document.addEventListener('click',async e=>{
  }
  case 'staff':case 'shopper':view=a;schedule();break;
  case 'reset':start(0,true);if(isWalk(location.hash.slice(1)))view=location.hash.slice(1);break;
- case 'clear':start(pi);break;
+ case 'clear':start(0);break;
  case 'returned':returns.clear();break;
  case 'mode':manual=!manual;schedule();break;
  case 'ask':if(stage!=='choose')return;request();break;
  case 'partial':if(stage!=='out')return;missingIn(chosen).forEach(i=>want[i]=wear[i]);request();break;
  case 'choose':case 'cancel':
    clearTimeout(scheduled);
-   receiptShown=false;
+   receiptShown=false;fitEdited=true;
    if(stage==='fetch'||stage==='review')chosen.forEach(i=>toRail(i,want[i]));
    if(pending())cancelled++;
    stage='choose';view='shopper';break;
  case 'missing0':case 'missing1':{
    if(!pending())return;const i=Number(a.slice(-1));if(!chosen.includes(i))return;
    clearTimeout(scheduled);
+   returns.delete(railKey(i,want[i]));
    if(stage==='fetch')chosen.filter(j=>j!==i).forEach(j=>toRail(j,want[j]));
    unavailableCount++;missing[pi][i].add(want[i]);let key=product.name+', '+items[i]+' '+want[i];missed.set(key,(missed.get(key)||0)+1);stage='out';break;
  }
@@ -345,19 +353,33 @@ document.addEventListener('click',async e=>{
 });
 window.addEventListener('beforeprint',printKit);
 function previewReceipt(){
+ if(protectFitting())return;
  if(stage!=='done'){
+   // Only a fresh demonstration can use the slide's sample M/L pair.
+   // Never replace a visitor's work or check out a piece marked missing.
+   if(fitEdited||pi!==0||windowPick||wear[0]!=='M'||want[1]!=='L'){
+     dialog('Choose your pair first','<p class="copy">Your '+product.name+' fitting is still open. Confirm which two pieces to keep in Room 02, then take them to the till.</p>'+quick(button('resume','Return to Room 02')));
+     return;
+   }
    start(0);
    wear=['M','L'];want=[...wear];stage='done';
  }
  view='staff';draw({toTop:true});openTill();
 }
+function protectFitting(){
+ if(!pending()&&stage!=='review')return false;
+ const message=stage==='review'?'Your swap is in Room 02. Try both sizes and choose the pieces to keep.':'Your request is still open. Finish the swap or cancel it in Room 02 before moving on.';
+ dialog('One swap in progress','<p class="copy">'+message+'</p>'+quick(button('resume','Return to Room 02')));
+ return true;
+}
 start(0,true);
 if(isWalk(location.hash.slice(1)))view=location.hash.slice(1);
 window.addEventListener('hashchange',()=>{
  const next=location.hash.slice(1);
- if(modal.open)return;
+ if(next&&!isWalk(next)&&next!=='till')return;
+ if(modal.open)modal.close();
  if(isWalk(next))walkAction(next,{});
- else if(next==='till'&&!pending()&&stage!=='review')previewReceipt();
+ else if(next==='till')previewReceipt();
  else if(!next){view='shopper';schedule();draw({toTop:true})}
 });
 if(location.hash==='#till')previewReceipt();else draw();

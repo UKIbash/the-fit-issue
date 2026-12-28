@@ -16,7 +16,9 @@ Ask for two new sizes and try keeping your original kurta with the new pants. Th
 
 Choose a pairing and select **Take to the till**, or [open the sample till](https://ukibash.github.io/the-fit-issue/#till) directly. Tap a label twice or try a wrong size. Only two matching pieces unlock a sample receipt for one set. The label checks are simulated. No camera, payment details or contact information are needed.
 
-All views share a single browser session. Switching to Shop floor pauses the automatic response. Reset clears all session state. Fit cards save locally. Their QR codes hold only the URL of the garment.
+All views share a single browser session. Switching to Shop floor pauses the automatic response. **Clear room** starts a fresh Silver Hoops fitting and retains the staff return and restock lists. **Reset demo** clears the whole session. Fit cards save locally. Their QR codes hold only the URL of the garment.
+
+Open a till link during a fitting and the demo will keep your choices. Finish the swap and confirm your pair to check those labels. A direct visit to the till in a fresh tab uses the Silver Hoops M kurta and L pants. If staff mark a piece missing, it stays unavailable even when you change sets. The window retires the whole pairing when its M kurta runs out.
 
 The size buttons and print templates follow the individual garment selectors on Surma’s product pages. Silver Hoops and Sudoku Farshi list XS through 4XL. Sticky Note lists XS through XXXL. The shop floor uses sample availability to demonstrate missing pieces.
 
