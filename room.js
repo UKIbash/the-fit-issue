@@ -32,7 +32,7 @@ function start(index=0,reset=false){
  till=null;
  if(reset){
     missed=new Map();missing=products.map(p=>p.out.map(s=>new Set(s)));manual=false;
-    served=0;tagSize='M';tableCut=0;windowPick=false;
+    served=0;tagSize='M';tableCut=0;windowPick=false;stopIndex=0;
     cancelled=0;unavailableCount=0;returns=new Map();
  }
  pi=index;product=products[pi];stage='choose';view='shopper';pic=0;wear=['M','M'];want=['M','L'];chosen=[];elapsed=null;
@@ -60,7 +60,7 @@ function decideFit(next){
 }
 const idPhoto=i=>'./assets/'+product.id+['','-detail','-fit'][i]+'.jpg';
 const missingIn=arr=>arr.filter(i=>missing[pi][i].has(want[i]));
-const displayedStyle=()=>view==='table'?tableCut:view==='window'?0:pi;
+const displayedStyle=()=>view==='table'?tableCut:walks()?0:pi;
 const oneMissing=(index,original)=>{for(const i of [1,0])for(const n of missing[index][i])if(n!==original[i])return [i,n];return null};
 function announce(message){$('#reader').textContent=message}
 function moveToStart(){
@@ -268,7 +268,7 @@ function showGuide(){
  '<p class="tip">Both roles run on your device. Sample stock only. No orders.</p>');
 }
 function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="choice" data-look="'+j+'" aria-pressed="'+(j===pi)+'"><img src="./assets/'+p.id+'.jpg" alt=""><span><strong>'+p.name+'</strong>'+p.colour+' / '+p.price+'</span>'+(pi===j?icon('tick'):'')+'</button>').join('')+'<p class="copy">A new set starts with size M in both pieces. Save your current fit card first if you’d like to keep it.</p>')}
-function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The storefront, shop floor and curtain pocket are AI concept images made for this study.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
+function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The shop window, floor plan, fabric table and curtain pocket are AI concept images made for this study. The plan shows a proposed layout without a fixed scale.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
 modal.addEventListener('close',()=>{dialogSeq++;schedule()});
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 $panel.addEventListener('keydown',e=>{
@@ -316,7 +316,7 @@ document.addEventListener('click',async e=>{
    const name='fit-card-'+product.id+'.png';$('#cardart').toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000)},'image/png');return;
  }
  case 'staff':case 'shopper':view=a;schedule();break;
- case 'reset':start(0,true);if(['#window','#table'].includes(location.hash))view=location.hash.slice(1);break;
+ case 'reset':start(0,true);if(isWalk(location.hash.slice(1)))view=location.hash.slice(1);break;
  case 'clear':start(pi);break;
  case 'returned':returns.clear();break;
  case 'mode':manual=!manual;schedule();break;
@@ -352,11 +352,11 @@ function previewReceipt(){
  view='staff';draw({toTop:true});openTill();
 }
 start(0,true);
-if(location.hash==='#window'||location.hash==='#table')view=location.hash.slice(1);
+if(isWalk(location.hash.slice(1)))view=location.hash.slice(1);
 window.addEventListener('hashchange',()=>{
  const next=location.hash.slice(1);
  if(modal.open)return;
- if(next==='window'||next==='table')walkAction(next,{});
+ if(isWalk(next))walkAction(next,{});
  else if(next==='till'&&!pending()&&stage!=='review')previewReceipt();
  else if(!next){view='shopper';schedule();draw({toTop:true})}
 });

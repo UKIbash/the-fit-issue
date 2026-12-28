@@ -1,7 +1,42 @@
 'use strict';
 // Storefront and fabric table share the fitting room's single, anonymous visit.
 let tagSize='M', tableCut=0, windowPick=false;
-const walks=()=>view==='window'||view==='table';
+const isWalk=v=>['window','table','plan'].includes(v);
+const walks=()=>isWalk(view);
+let stopIndex=0;
+// The illustrated route is a paper-service example. It never edits a fitting or sample stock.
+const stops=[
+ ['The window','The pants tag flips from M to L. The kurta stays M. Silver Hoops still costs ₹2,990.',
+  'If the last L sells','Check the drawers. Change the display to a pair the shop can still offer.'],
+ ['The fabric table','She lifts two hems. The lilac salwar tapers at the ankle. The checked farshi falls wide.',
+  'If she wants to browse alone','Point out the fitting rooms and step back. Leave both cuts in reach and both prices in view.'],
+ ['Room 02','She sits down. The pants pinch. She clips L on the yellow tag and tucks it into the curtain pocket.',
+  'If both rooms need help','One associate checks both pockets. Take the tags in order and tell each shopper when you’ll return.'],
+ ['The size drawers','The associate finds the lilac L pants, knocks and waits for a reply. The shopper keeps the kurta on.',
+  'If the drawer is empty','Return the tag. Ask before offering a different cut. Note the missing size for restocking.'],
+ ['The till','The M kurta and L pants go on one receipt. Two labels, one charge of ₹2,990.',
+  'If she wants to think it over','Offer a swatch to match with her dupatta at home. Add her sizes only if she asks.']
+];
+function showPlan(){
+ return '<div class="plan-art" role="group" aria-label="Select a stop in the store">'+
+ '<img src="./assets/plan.jpg" width="1254" height="1254" alt="Concept plan. The window sits left of the entrance. There is space on both sides of the steel table. The fitting rooms are at the back, drawers on the left and the till by the door.">'+
+ stops.map(([title],i)=>'<button class="pin" data-stop="'+i+'" aria-label="'+(i+1)+'. '+title+'" aria-controls="stop-story">'+(i+1)+'</button>').join('')+
+ '</div><div class="welcome plan-copy">'+
+ '<div class="plan-kicker"><p>A visit without a phone</p><span id="stop-n"></span></div>'+
+ '<div id="stop-story" role="status" aria-atomic="true"></div>'+
+ '<div class="plan-controls"><button class="button secondary" data-act="plan-back">Back</button>'+
+ '<button class="button" data-act="plan-next"></button></div>'+
+ '<p class="hint">Select a number to explore the store.</p></div>';
+}
+function setStop(i){
+ const [title,story,issue,response]=stops[i];
+ stopIndex=i;
+ document.querySelectorAll('[data-stop]').forEach(pin=>pin.setAttribute('aria-pressed',String(+pin.dataset.stop===i)));
+ $('#stop-n').textContent='0'+(i+1)+' / 0'+stops.length;
+ $('#stop-story').innerHTML='<h1>'+title+'</h1><p>'+story+'</p><h2>'+issue+'</h2><p>'+response+'</p>';
+ $('[data-act="plan-back"]').disabled=!i;
+ $('[data-act="plan-next"]').textContent=i===stops.length-1?'Try the fitting room':'Next · '+stops[i+1][0];
+}
 const cutNames=['Tapered','Wide'];
 const cutGuide=[
   'The lilac salwar narrows at the ankle. Slip your phone into a pocket and sit down. Does the waist still feel right?',
@@ -71,16 +106,16 @@ function presentStore(options){
  const walk=$('#walk');
  walk.hidden=!browsing;
  if(!browsing){walk.replaceChildren();return false}
- const outside=view==='window';
- walk.className=outside?'street':'table';
- walk.innerHTML=outside?showWindow():showTable();
- if(outside)updateWindow();else switchTable(tableCut);
- document.title=(outside?'Window':'Cut table')+' · The Fit Issue for Surma';
+ const outside=view==='window',plan=view==='plan';
+ walk.className=plan?'plan':outside?'street':'table';
+ walk.innerHTML=plan?showPlan():outside?showWindow():showTable();
+ if(plan)setStop(stopIndex);else if(outside)updateWindow();else switchTable(tableCut);
+ document.title=(plan?'Store plan':outside?'Window':'Cut table')+' · The Fit Issue for Surma';
  if(!options.still)animate(walk,'enter');
  if(options.toTop){
-   const heading=walk.querySelector('h1');
-   heading.tabIndex=-1;
-   heading.focus({preventScroll:true});
+   const target=walk.querySelector(plan?'.pin[aria-pressed="true"]':'h1');
+   if(!plan)target.tabIndex=-1;
+   target.focus({preventScroll:true});
    window.scrollTo({top:0,behavior:'instant'});
  }
  return true;
@@ -90,6 +125,15 @@ function moodTest(){
  return '<section class="trial"><h2>'+title+'</h2><p>'+advice+'</p></section>';
 }
 function walkAction(act,data){
+ if(view==='plan'&&(data.stop!==undefined||act==='plan-next'||act==='plan-back')){
+   const i=data.stop!==undefined?+data.stop:stopIndex+(act==='plan-next'?1:-1);
+   if(i===stops.length){view='shopper';draw({toTop:true});return true}
+   if(!stops[i])return true;
+   setStop(i);
+   if(act==='plan-back'&&!i)$('[data-act="plan-next"]').focus({preventScroll:true});
+   animate($('#stop-story'),'photo-show');
+   return true;
+ }
  if((data.cut!==undefined||act==='other-cut')&&view==='table'){
   switchTable(act==='other-cut'?1-tableCut:+data.cut);
   animate($('#cut-description'),'photo-show');
@@ -103,7 +147,7 @@ function walkAction(act,data){
    animate($('#flip-letter'),'flipped');
    return true;
  }
- if(act==='table'||act==='window'){
+ if(isWalk(act)){
    if(pending()||stage==='review'){
      dialog('One swap in progress','<p class="copy">Finish the fitting or cancel the request before starting another visit. Your current pair is still in Room 02.</p>'+quick(button('resume','Return to Room 02')));
      return true;

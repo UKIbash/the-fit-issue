@@ -4,6 +4,8 @@ An independent fitting room concept for the BRICK & BOLD design competition. Thi
 
 ## Try it
 
+[Open the illustrated store plan](https://ukibash.github.io/the-fit-issue/#plan) and select any of the five numbers to follow a visit without a phone. See how the team would handle a busy fitting bay, a missing size or a customer who wants time to decide.
+
 [Start in the street](https://ukibash.github.io/the-fit-issue/#window) to flip the yellow tag and step up to the fabric table. Choose a tapered salwar or a wide farshi. The outfit follows you into the fitting room.
 
 The sign shows the whole set price. To test the window when the last pair sells out, request L pants in Silver Hoops and switch to **Shop floor**. Mark the pants missing. Select **Walk in** again. The yellow tag now flips to S instead of L. A second look at the window keeps your fit unless you flip the tag and take the new choice into the room.
