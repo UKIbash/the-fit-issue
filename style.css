@@ -92,5 +92,70 @@ h1{font-size:clamp(2.2rem,7.7vw,3.3rem)}.eyeline{font-size:.8rem}.productline{ma
 @media(max-width:500px){.visual{height:clamp(164px,27svh,245px)}.portrait{object-position:50% 6%}.sizes{gap:3px}.size{font-size:.88rem;letter-spacing:-.045em;height:42px}.eyeline{font-size:.79rem}.price{font-size:1.02rem}.productline{gap:.4rem}.quick{flex-direction:column;gap:.6rem;align-items:stretch}.button{flex:auto}.quick>*{width:100%}.quiet{gap:.8rem}.quiet .link{font-size:.91rem}.details{font-size:.875rem}.copy{font-size:.96rem}.slip{margin:1.1rem 0;padding:1rem 1.2rem}.slip strong,.slip span{font-size:1rem}#tags{transform:scale(.68)}}
 @media(max-width:345px){.sizes{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.size{font-size:.98rem}.details{font-size:.78rem}.tools{gap:.68rem}.logo{width:91px}nav{gap:1.2rem}.quiet{flex-wrap:wrap}.quick .button{font-size:1rem}.productline h1{font-size:1.95rem}}
 @media(prefers-reduced-motion:no-preference){.enter{animation:appear .26s ease-out}.tag.flash{animation:swing .39s ease-out}.photo-show{animation:bloom .34s ease-out}@keyframes appear{from{opacity:.3;transform:translateY(7px)}}@keyframes swing{25%{rotate:6deg}65%{rotate:-3deg}}@keyframes bloom{from{opacity:.68}}}
-.portrait.closeup{object-position:50% 43%}.portrait.other{object-position:50% 12%}@media(max-width:500px){#panel{padding:1.05rem 1rem 1.3rem}.bar{width:calc(100% - 2rem)}.location{left:1rem}.fitnote{margin-top:.7rem}.size{min-width:0;font-size:clamp(.79rem,3.6vw,.9rem)}.price{white-space:nowrap}.portrait.other{object-position:50% 4%}}@media(min-width:801px) and (min-aspect-ratio:19/10){.visual{min-height:min(740px,46vw)}}@page{size:A4;margin:14mm}
-@media print{body{background:white;display:block;print-color-adjust:exact;-webkit-print-color-adjust:exact;font-family:Arial,sans-serif;color:#141313}body>*:not(#paper){display:none!important}body:has(dialog[open]){overflow:visible}dialog[open]::backdrop{display:none}#paper{display:block!important;width:100%}.print-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5mm}.print-head img{width:34mm}.print-head strong{font-size:21pt}.printpair{display:flex;gap:6mm;margin:7mm 0 6mm}.paper-tag{width:46mm;background:#fff3de;outline:.3mm solid;text-align:center;padding:5mm 4mm}.paper-tag+ .paper-tag{background:var(--butter)}.paper-tag b{display:block;border-top:.2mm solid #0003;line-height:9.2mm;font-size:15pt}.paper-tag h3{margin:3mm 0}.paper-tag i{display:block;width:5mm;height:5mm;border:1px solid;border-radius:50%;margin:auto}.paper-tag p{font-size:10pt;line-height:1.3;margin-bottom:4mm}.instructions{flex:1;padding:3mm}.instructions p{margin:2mm 0 6mm}.paper-card{width:162mm;border:.35mm solid;display:flex;align-items:center;gap:6mm;background:var(--paper);padding:7mm;margin-top:6mm;break-inside:avoid}.paper-card .brand{width:32mm;margin-bottom:5mm}.paper-card section{width:59mm}.paper-card aside{width:34mm;text-align:center;font-size:9pt}.paper-card .patch{border:1px dashed;display:grid;place-items:center;width:36mm;height:36mm;font-size:10pt;text-align:center;padding:3mm}#paper p{font-size:11pt}}
+.portrait.closeup{object-position:50% 43%}.portrait.other{object-position:50% 12%}@media(max-width:500px){#panel{padding:1.05rem 1rem 1.3rem}.bar{width:calc(100% - 2rem)}.location{left:1rem}.fitnote{margin-top:.7rem}.size{min-width:0;font-size:clamp(.79rem,3.6vw,.9rem)}.price{white-space:nowrap}.portrait.other{object-position:50% 4%}}@media(min-width:801px) and (min-aspect-ratio:19/10){.visual{min-height:min(740px,46vw)}}
+@page{size:A4;margin:13mm}
+@media print{
+  body{background:white;display:block;print-color-adjust:exact;-webkit-print-color-adjust:exact;color:#1e181a;min-height:0}
+  body>*:not(#paper){display:none!important}
+  body:has(dialog[open]){overflow:visible}
+  dialog[open]::backdrop{display:none}
+  #paper{display:block!important;width:180mm;margin:auto;font:400 10pt/1.3 var(--type);text-align:left}
+  #paper h2,#paper h3,#paper p{padding:0;margin:0}
+  #paper strong,#paper b{font-weight:600}
+  #paper .print-head,#paper .cut-line,#paper .card-head,#paper .kit-foot{display:flex;justify-content:space-between;align-items:center}
+  .print-head{height:15mm;border-bottom:.45mm solid}
+  .print-head img{width:30mm}
+  #paper .print-head h2{font-size:23pt;font-weight:600;letter-spacing:-.045em;line-height:1.24}
+  .print-head strong,.take-home>div>strong,.tag-head>span,.tab,.kit-foot span:first-child{letter-spacing:.09em;text-transform:uppercase}
+  .print-head strong{font-size:9pt;color:var(--wine)}
+  .cut-line{height:12mm;padding-bottom:1mm;font-size:10.2pt}
+  .printpair{display:grid;grid-template-columns:45mm 45mm 80mm;gap:5mm;height:126mm}
+  .paper-tag{height:126mm;text-align:center;border:.32mm solid var(--ink);background:#fff3d9}
+  .paper-tag+.paper-tag{background:#ffe15a}
+  .tag-head{height:24mm;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.25mm}
+  .tag-head i{width:5.2mm;height:5.2mm;border:.26mm solid;border-radius:50%}
+  #paper .tag-head h3{font:600 18pt/1.25 var(--type);letter-spacing:-.025em}
+  .tag-head>span{font:600 8.2pt/1 var(--type)}
+  .tag-style{height:14mm;display:grid;align-content:center;justify-items:center;border-top:.2mm solid #645639;line-height:1.2}
+  .tag-style strong{font-size:11pt}
+  .tag-style span{font-size:9.5pt}
+  .tag-track b{position:relative;display:flex;align-items:center;border-top:.22mm solid #978462;height:10mm;font-size:15pt}
+  .tag-track b span{width:16mm;line-height:1;letter-spacing:-.025em}
+  .tag-track b i{margin-left:1mm;border-top:.25mm solid #7e6945;flex:1}
+  .clip-key{border-top:.22mm solid #978462;font-size:8.6pt;padding:1.5mm 0 0}
+  .pattern{position:relative;text-align:center}
+  .pocket-face{position:relative;width:60mm;height:102mm;margin:0 auto;padding:2.8mm 5mm;border-top:.32mm solid var(--ink);background:#e5dafa}
+  .pocket-number{font:600 58pt/1.28 var(--type);letter-spacing:-.07em;padding-right:1.3mm}
+  #paper .pocket-face h3{font-size:15pt;line-height:1.02;color:var(--wine);margin:3mm auto 2.6mm}
+  #paper .pocket-face p{font-size:11pt;line-height:1.26;margin:0 auto 2.6mm}
+  .pocket-logo{position:absolute;bottom:5mm;left:18mm;width:24mm}
+  .tab{position:absolute;display:flex;align-items:center;justify-content:center;border:.53mm solid var(--ink);font:500 8.5pt var(--type);color:#453c38}
+  .left-tab,.right-tab{width:10mm;height:102mm;writing-mode:vertical-rl;top:0}
+  .left-tab{left:0;transform:rotate(180deg);border-left-style:dashed}
+  .right-tab{right:0;border-left-style:dashed}
+  .bottom-tab{width:60mm;height:10mm;top:102mm;left:10mm;border-top-style:dashed}
+  .check-ruler{position:absolute;height:8mm;width:80mm;bottom:0;display:flex;justify-content:center;align-items:center;gap:4mm;font-size:9pt}
+  .check-ruler span{display:flex;align-items:center;width:30mm;height:3.2mm;border-inline:.35mm solid}
+  .check-ruler span:after{content:"";flex:1;border-top:.35mm solid}
+  .kit-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5.5mm;margin-top:5.2mm;min-height:34mm}
+  #paper .kit-steps h3{font-size:11.8pt;letter-spacing:-.02em;margin:0 0 1.5mm;font-weight:600}
+  #paper .kit-steps p{font-size:10.2pt;line-height:1.29}
+  .card-head{border-top:.3mm solid #827973;min-height:12mm;gap:4mm}
+  .card-head strong{font-size:12pt;color:var(--wine);letter-spacing:-.02em}
+  .card-head span{font-size:9.6pt}
+  .paper-card{display:grid;grid-template-columns:1fr 1fr;border:.32mm solid var(--ink);background:var(--paper);height:55mm;break-inside:avoid}
+  .take-home{padding:5.5mm 6mm}
+  .take-home>div{display:flex;justify-content:space-between;align-items:center}
+  .take-home>div>strong{font-size:8.8pt;color:var(--wine)}
+  .take-home .brand{width:26mm}
+  #paper .take-home h3{margin:4mm 0 .5mm;font-size:18pt;line-height:1.12;letter-spacing:-.035em}
+  #paper .take-home p{font-size:10pt}
+  .sizes-in-ink{gap:2.2mm;margin-top:4mm;font-size:11.2pt;font-weight:500}
+  .sizes-in-ink span{flex:1;height:6mm;border-bottom:.25mm solid}
+  .colour-home{border-left:.32mm dashed;display:flex;align-items:center;justify-content:space-evenly;text-align:center;font-size:9.5pt}
+  .patch,.colour-home img{width:33mm;height:33mm;margin-bottom:1.6mm}
+  .colour-home a{color:var(--ink);font-weight:600;text-decoration-thickness:.2mm;text-underline-offset:.7mm}
+  .patch{display:grid;place-items:center;text-align:center;padding:4mm;border:.4mm dotted #574238;font-size:10pt;color:#42392f}
+  .kit-foot{padding-top:3mm;font-size:8.2pt;color:#494142}
+  .kit-foot span:first-child{font-size:7.7pt;font-weight:600}
+}

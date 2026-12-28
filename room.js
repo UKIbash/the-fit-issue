@@ -190,11 +190,31 @@ function request(){
  }else{waitStarted=Date.now();stage='asked';schedule()}
 }
 function printKit(){
- const flags=items.map((label,i)=>'<div class="paper-tag"><i></i><h3>'+label+'</h3><p>Room 02<br>'+product.name+'<br>'+product.colour+'</p>'+sizes.map(v=>'<b>'+v+'</b>').join('')+'</div>').join('');
- $('#paper').innerHTML='<div class="print-head"><img alt="Surma" src="./assets/surma.svg"><strong>The fitting kit</strong></div>'+
- '<p>Print at actual size on A4. Cut out both tags and the card. Add a sliding paper clip to each tag. Hang the tags separately on two hooks inside the curtain.</p>'+
- '<div class="printpair">'+flags+'<div class="instructions"><h3>In the room</h3><p>Slide the clip to the size you want. Hand over just that tag, face down.</p><p>Keep the other piece on while the associate brings your swap.</p><h3>At the till</h3><p>Attach a matching offcut to the card. Ask before writing down both sizes.</p><p>The QR code opens the product page. It contains no sizes.</p></div></div>'+
- '<p>Take this card home to match the fabric against something you already own.</p><div class="paper-card"><section><img class="brand" alt="Surma" src="./assets/surma.svg"><h3>'+product.name+'</h3><p>'+product.colour+'</p><p>Kurta &nbsp; '+(stage==='done'?wear[0]:'_______')+'</p><p>Pants &nbsp; '+(stage==='done'?wear[1]:'_______')+'</p></section><div class="patch">Stitch a swatch here</div><aside><img alt="Product QR" src="./assets/'+product.id+'-qr.png">Find this set on surma.in</aside></div>';
+ const look=view==='table'?products[tableCut]:view==='window'?products[0]:product;
+ const flags=items.map(label=>'<section class="paper-tag">'+
+  '<div class="tag-head"><i></i><h3>'+label+'</h3><span>Room 02</span></div>'+
+  '<div class="tag-style"><strong>'+look.name+'</strong><span>'+look.colour+'</span></div>'+
+  '<div class="tag-track">'+sizes.map(v=>'<b><span>'+v+'</span><i></i></b>').join('')+'</div>'+
+  '<div class="clip-key">Slide clip on right edge</div></section>').join('');
+ const pocket='<div class="pattern"><section class="pocket-face"><div class="pocket-number">02</div>'+
+  '<h3>Need another size?</h3><p>Slide the clip to your size. Tuck the tag all the way in, hole at the top.</p>'+
+  '<p>We’ll knock when your swap is here.</p><img class="pocket-logo" alt="Surma" src="./assets/surma.svg"></section>'+
+  '<div class="tab left-tab">Fold back</div><div class="tab right-tab">Fold back</div><div class="tab bottom-tab">Fold back</div>'+
+  '<div class="check-ruler"><span></span>30 mm at actual size</div></div>';
+ const steps='<div class="kit-steps">'+
+  '<section><h3>01 &nbsp; Make the pocket</h3><p>Tape the three tabs to a board at the curtain edge. Leave the top open and within reach of the seat.</p></section>'+
+  '<section><h3>02 &nbsp; Ask for a swap</h3><p>Use one 25 mm paper clip per tag. Try L on the pants. Slip that tag into the pocket. The size stays hidden.</p></section>'+
+  '<section><h3>03 &nbsp; Bring one piece</h3><p>Check the pocket on each pass. Take the tag, find the piece, knock and wait for her cue. Return the tag too.</p></section></div>';
+ const card='<div class="paper-card"><section class="take-home"><div><img class="brand" alt="Surma" src="./assets/surma.svg"><strong>My fit</strong></div>'+
+  '<h3>'+look.name+'</h3><p>'+look.colour+' / '+look.fabric+'</p>'+
+  '<div class="sizes-in-ink">Kurta <span></span> Pants <span></span></div></section>'+
+  '<section class="colour-home"><div class="swatch-half"><div class="patch">Attach fabric here</div><strong>Match at home</strong></div>'+
+  '<a href="'+source(look)+'" target="_blank" rel="noopener noreferrer"><img alt="Product QR" src="./assets/'+look.id+'-qr.png">Open this set</a></section></div>';
+ $('#paper').innerHTML='<header class="print-head"><img alt="Surma" src="./assets/surma.svg"><h2>The fitting pocket</h2><strong>Room 02 &nbsp; / &nbsp; A4</strong></header>'+
+  '<div class="cut-line"><span>Print at 100% on opaque card.</span><span>Cut on solid outlines.</span><span>Fold on dashed lines.</span></div>'+
+  '<div class="printpair">'+flags+pocket+'</div>'+steps+
+  '<div class="card-head"><strong>Take the colour home</strong><span>Offer a clean matching offcut. Ask before writing her sizes.</span></div>'+card+
+  '<footer class="kit-foot"><span>The Fit Issue &nbsp; / &nbsp; BRICK &amp; BOLD &nbsp; / &nbsp; Store concept</span><span>The code opens the product page without sharing sizes.</span></footer>';
 }
 const imageReady=async url=>{const im=new Image();im.src=url;await im.decode();return im};
 async function makeCard(canvas,p,fit){
@@ -224,7 +244,9 @@ function showGuide(){
  const available=sizes.find(s=>s==='L'&&s!==wear[1]&&!missing[pi][1].has(s))||sizes.find(s=>s!==wear[1]&&!missing[pi][1].has(s));
  dialog('Try a fitting','<img class="guidephoto" src="./assets/room.jpg" alt="Concept fitting room"><h3>Start at the window</h3><p class="copy">Select Walk in to flip the yellow tag. Step inside and compare the two cuts on the table. Or go directly to Fitting room.</p><h3>Keep the kurta on</h3><p class="copy">'+(available?'Choose '+available+' pants and send the request. ':'Choose a different kurta and send the request. ')+(manual?'Switch to Shop floor to complete the request.':'The demo associate responds in a few seconds.')+' Compare the sizes and keep the better fit.</p><h3>Take over on the shop floor</h3><p class="copy">While a request is open, switch to Shop floor. Pick the piece and mark it delivered, or flag it as missing.</p>'+
  (miss?'<h3>Test a stockout</h3><p class="copy">Choose '+miss[1]+' '+items[miss[0]].toLowerCase()+' to try an unavailable size. See the missed request in the shop team’s restock list.</p>':'')+
- '<h3>At the till</h3><p class="copy">Choose a fit and take it to the till. Try a wrong label and check both sizes before revealing the single set price. You can also keep a fit card instead.</p><p class="copy">This independent BRICK &amp; BOLD prototype runs both roles on your device. It uses sample stock and sends no orders.</p>'+quick(button('dismiss','Back to demo')));
+ '<h3>At the till</h3><p class="copy">Choose a fit and take it to the till. Try a wrong label and check both sizes before revealing the single set price. You can also keep a fit card instead.</p>'+
+ '<h3>Try it on paper</h3><p class="copy">Print the tags, curtain pocket and blank swatch card on one sheet of A4. Use a paper clip to choose a size and tuck the tag into the pocket. Only the top shows.</p>'+
+ '<p class="copy">This independent BRICK &amp; BOLD prototype runs both roles on your device. It uses sample stock and sends no orders.</p>'+quick(button('dismiss','Back to demo'),button('print','Print fitting kit','button secondary')));
 }
 function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="choice" data-look="'+j+'" aria-pressed="'+(j===pi)+'"><img src="./assets/'+p.id+'.jpg" alt=""><span><strong>'+p.name+'</strong>'+p.colour+' / '+p.price+'</span>'+(pi===j?icon('tick'):'')+'</button>').join('')+'<p class="copy">A new set starts with size M in both pieces. Save your current fit card first if you’d like to keep it.</p>')}
 function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The room and shop floor illustrations are AI concept images created for this design study.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
@@ -267,7 +289,9 @@ document.addEventListener('click',async e=>{
  case 'looks':return showLooks();
  case 'print':{
    if(modal.open)modal.close();
-   printKit();await Promise.all([...$('#paper').querySelectorAll('img')].map(i=>i.decode().catch(()=>null)));window.print();return;
+   printKit();
+   await Promise.allSettled([...Array.from($('#paper').querySelectorAll('img'),i=>i.decode()),...[400,500,600].map(n=>document.fonts.load(n+' 14px Outfit'))]);
+   window.print();return;
  }
  case 'download':{
    const name='fit-card-'+product.id+'.png';$('#cardart').toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000)},'image/png');return;

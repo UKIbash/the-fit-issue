@@ -12,7 +12,15 @@ Ask for two new sizes and try keeping your original kurta with the new pants. Th
 
 Choose a pairing and select **Take to the till**, or [open the sample till](https://ukibash.github.io/the-fit-issue/#till) directly. Tap a label twice or try a wrong size. Only two matching pieces unlock a sample receipt for one set. The label checks are simulated. No camera, payment details or contact information are needed.
 
-All views share a single browser session. Switching to Shop floor pauses the automatic response. Reset clears all session state. Fit cards save locally. Their QR codes hold only the URL of the garment. Print the A4 fitting kit to try a version with a paper clip on each tag.
+All views share a single browser session. Switching to Shop floor pauses the automatic response. Reset clears all session state. Fit cards save locally. Their QR codes hold only the URL of the garment.
+
+## Try the fitting pocket on paper
+
+[Print the Silver Hoops kit on one A4 sheet](https://ukibash.github.io/the-fit-issue/room-02.pdf) or choose **Print fitting kit** in the demo guide for the selected style. Print at actual size on opaque card. The 30 mm line lets you check the scale.
+
+Cut out the two tags, pocket and swatch card. Fold the pocket tabs back and tape them to a backing board. Leave the top open. Slide a 25 mm paper clip onto the L line of the pants tag. Slip it into the pocket with the hole up. The garment name and room number should show while the clip and size stay below the opening.
+
+For a shop trial, put the pocket at the curtain overlap within reach of the bench. An associate checks it on each pass and returns the tag with the swap. The take-home card folds in half and leaves both sizes blank until the shopper asks for them.
 
 ## Run locally
 
