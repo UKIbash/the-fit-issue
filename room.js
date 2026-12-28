@@ -19,20 +19,42 @@ const line=(key,value)=>'<div class="between"><span>'+key+'</span><strong>'+valu
 const slip=(...contents)=>'<div class="slip">'+contents.join('')+'</div>';
 const $panel=$('#panel'),modal=$('#modal');
 let product,pi,view,stage,wear,want,pic,manual,waitStarted,missed,missing,scheduled,chosen,requestCount,served,elapsed;
+let trying,returns,cancelled,unavailableCount,inRoom,receiptShown;
 let dialogSeq=0;
 function start(index=0,reset=false){
  clearTimeout(scheduled);
+ // One fitting sample per size. Pass unused pieces back when changing sets.
+ if(!reset&&inRoom&&!receiptShown)wear.forEach((size,i)=>toRail(i,size));
+ inRoom=false;receiptShown=false;
  till=null;
  if(reset){
     missed=new Map();missing=products.map(p=>p.out.map(s=>new Set(s)));manual=false;
     requestCount=0;served=0;tagSize='M';tableCut=0;
+    cancelled=0;unavailableCount=0;returns=new Map();
  }
  pi=index;product=products[pi];stage='choose';view='shopper';pic=0;wear=['M','M'];want=['M','L'];chosen=[];elapsed=null;
+ trying=[...wear];
+}
+function beginFitting(){
+ if(inRoom)return;
+ inRoom=true;
+ wear.forEach((size,i)=>{
+  returns.delete(railKey(i,size));
+  missing[pi][i].delete(size);
+ });
 }
 const pending=()=>stage==='asked'||stage==='fetch';
 const changed=()=>items.map((_,i)=>i).filter(i=>wear[i]!==want[i]);
 const summary=(ix,opts=want)=>ix.map(i=>opts[i]+' '+items[i].toLowerCase()).join(' and ');
 const pair=(opts=wear)=>'Kurta '+opts[0]+' / Pants '+opts[1];
+const railKey=(i,size)=>product.id+'-'+i+'-'+size;
+function toRail(i,size){
+ returns.set(railKey(i,size),{style:product.name,colour:product.colour,label:items[i]+' '+size,drawer:(i?'P':'K')+'–'+size});
+}
+function decideFit(next){
+ for(const i of chosen)toRail(i,next[i]===wear[i]?want[i]:wear[i]);
+ wear=[...next];want=[...wear];stage='done';
+}
 const idPhoto=i=>'./assets/'+product.id+['','-detail','-fit'][i]+'.jpg';
 const missingIn=arr=>arr.filter(i=>missing[pi][i].has(want[i]));
 const oneMissing=()=>{for(let i of [1,0])for(const n of missing[pi][i])if(n!==wear[i])return [i,n];return null};
@@ -50,7 +72,7 @@ function updateVisual(){
  loc.textContent=staff?'Shop floor':'Room 02';
  $('#tags').hidden=staff;gallery.hidden=staff;
  gallery.innerHTML=staff?'':[0,1,2].map(i=>'<button aria-label="'+['Full look','Fabric detail','Alternate view'][i]+'" data-photo="'+i+'" aria-pressed="'+(i===pic)+'"><img alt="" src="'+idPhoto(i)+'"></button>').join('');
- let shown=['done','out'].includes(stage)?wear:want;
+ let shown=stage==='review'?trying:['done','out'].includes(stage)?wear:want;
  ['#k','#p'].forEach((t,i)=>{let el=$(t);if(el.textContent!==shown[i])animate(el.parentElement,'flash');el.textContent=shown[i];el.dataset.chars=shown[i].length});
  document.querySelectorAll('nav [data-act]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.act===(walks()?'window':view))));
  $('#count').hidden=!pending();
@@ -71,13 +93,24 @@ function choosePanel(){
 }
 const reqLines=()=>chosen.map(i=>line(items[i]+' '+want[i],'Drawer '+(i?'P':'K')+'–'+want[i]));
 const reqHeading=()=>'<div class="between"><span class="eyeline">Room 02 / '+product.name+'</span><span id="clock"></span></div>';
+function comparePieces(){
+ const row=(label,i)=>'<div class="match-row" role="group" aria-label="'+label+'"><strong>'+label+'</strong>'+
+ [wear[i],want[i]].map((size,k)=>'<button data-match="'+i+'" data-fit="'+size+'" aria-pressed="'+(trying[i]===size)+'" aria-label="'+label+' '+(k?'new':'original')+' '+size+'">'+
+ '<span>'+(k?'New':'Original')+'</span> '+size+'</button>').join('')+'</div>';
+ return '<span class="eyeline">Room 02 / '+product.name+'</span><h2>Which pieces fit?</h2>'+
+ '<p class="copy">Keep the pieces you like from either pair. We’ll put the others back.</p>'+
+ '<div class="matching">'+items.map(row).join('')+'</div>'+
+ '<p class="your-pair">'+pair(trying)+'</p>'+
+ quick(button('accept','Keep this pairing'))+
+ quiet(small('fit','Fit advice'),small('reject','Keep both originals'));
+}
 function lostPanel(){
  const unavailable=missingIn(chosen),left=chosen.filter(i=>!unavailable.includes(i));
  const message=summary(unavailable);
  return '<span class="eyeline">'+product.name+' in '+product.colour+'</span><h1>Out of stock here</h1><p class="copy">We don’t have the '+message+' in this shop. You can check Surma’s website for the same set or try a different size.</p>'+
  slip(line('Still in the room',pair()),line('Missing',message))+
- quick(productLink('Check Surma online'),button('choose','Choose again','button secondary'))+
- quiet(...(left.length?[small('partial','Request only '+summary(left))]:[]),small('keep','Keep current fit'),small('staff','See shop floor'));
+ quick(left.length?button('partial','Request only '+summary(left)):productLink('Check Surma online'),button('choose','Choose again','button secondary'))+
+ quiet(...(left.length?[productLink('Check online','link')]:[]),small('keep','Keep current fit'),small('staff','See shop floor'));
 }
 function customer(){
  if(stage==='choose')return choosePanel();
@@ -90,6 +123,7 @@ function customer(){
  quick(button('staff','See shop floor'),button('cancel','Cancel request','button secondary'));
  }
  if(stage==='review'){
+ if(chosen.length===2)return comparePieces();
  return '<span class="eyeline">Delivered to Room 02</span><h2>How does it feel?</h2>'+moodTest()+
  slip(line('Original',pair()),line('Trying now',pair(want)))+
  quick(button('accept','Keep '+summary(chosen)),button('reject','Stay with original','button secondary'))+quiet(small('choose','Try another size'));
@@ -106,7 +140,7 @@ function staffPanel(){
    slip(...reqLines())+quick(stage==='asked'?button('pick','Mark picked up'):button('give','Mark delivered'))+
    quiet(...chosen.map(i=>small('missing'+i,'Missing '+items[i].toLowerCase())),small('shopper','Back to room'));
  }else if(stage==='review'){
-   html='<span class="eyeline">Room 02</span><h2>Delivered</h2><p class="copy">Give her time to try the new fit. Collect the piece she decides against.</p>'+slip(line('Delivered',summary(chosen)),line('Wait time',duration(elapsed)))+quick(button('shopper','Compare sizes in the room'));
+   html='<span class="eyeline">Room 02</span><h2>Delivered</h2><p class="copy">Give her time to try the new fit. Collect only what she hands back.</p>'+slip(line('Delivered',summary(chosen)),line('Wait time',duration(elapsed)))+quick(button('shopper','Compare sizes in the room'));
  }else if(stage==='done'){
    html='<span class="eyeline">Room 02 / Ready to wrap</span><h2>One set, two scans</h2><p class="copy">Check the style and colour on both labels. Scan each size separately and charge for one set if she buys.</p>'+slip(line(product.name,product.colour),line('Sizes',pair()),line('Set total',product.price))+quick(button('till','Check both labels'),button('clear','Clear room','button secondary'))+quiet(small('card','View fit card'));
  }else if(stage==='out'){
@@ -115,13 +149,19 @@ function staffPanel(){
    html='<span class="eyeline">Shop floor / Room 02</span><h2>Ready for a request</h2><p class="copy">When a shopper asks for a new size, you’ll see the piece, drawer and room number here.</p>'+
    slip(line('Room 02',product.name),line('Current fit',pair()))+quick(button('shopper','Return to fitting room'));
  }
+ if(returns.size){
+  html+='<div class="list put-back"><div class="between"><strong>Return to rail</strong>'+small('returned','Mark returned')+'</div>'+
+  Array.from(returns.values()).map(r=>'<div class="return-piece"><span>'+r.style+' / '+r.colour+'</span>'+line(r.label,'Drawer '+r.drawer)+'</div>').join('')+'</div>';
+ }else if(stage==='done')html+='<p class="fitnote">All pieces accounted for.</p>';
  html+='<div class="list"><strong>Restock list</strong>'+(missed.size?Array.from(missed.entries()).map(([k,n])=>'<p>'+k+' × '+n+'</p>').join(''):'<p>No missing sizes this session.</p>')+'</div>';
- html+='<div class="list between"><span>'+served+' of '+requestCount+' requests delivered</span>'+small('mode',manual?'Turn on auto response':'Handle manually')+'</div>';
+ const counts=[served+' delivered',...(unavailableCount?[unavailableCount+' unavailable']:[]),...(cancelled?[cancelled+' cancelled']:[]),...(pending()?['1 open']:[])];
+ html+='<div class="list service-counts"><span>'+counts.join(', ')+'</span>'+small('mode',manual?'Turn on auto response':'Handle manually')+'</div>';
  return html;
 }
 function draw(options={}){
  updateVisual();
  if(presentStore(options))return;
+ beginFitting();
  document.title=(view==='staff'?'Shop floor':'Room 02')+' · The Fit Issue for Surma';
  $panel.innerHTML=view==='shopper'?customer():staffPanel();
  if(!options.still)animate($panel,'enter');
@@ -135,13 +175,17 @@ function tick(){const x=$('#clock');if(x)x.textContent=duration(Date.now()-waitS
 function schedule(){
  clearTimeout(scheduled);
  if(!pending()||manual||view==='staff'||modal.open)return;
- scheduled=setTimeout(()=>{if(stage==='asked'){stage='fetch';draw();schedule()}else if(stage==='fetch'){deliver();draw({toTop:true})}},stage==='asked'?2400:4000);
+ scheduled=setTimeout(()=>{if(stage==='asked'){
+   const action=$panel.contains(document.activeElement)?document.activeElement.dataset.act:null;
+   collect();draw(action?{focus:'[data-act="'+action+'"]'}:{});schedule();
+ }else if(stage==='fetch'){deliver();draw({toTop:true})}},stage==='asked'?2400:4000);
 }
-function deliver(){clearTimeout(scheduled);elapsed=Date.now()-waitStarted;served++;stage='review'}
+function collect(){chosen.forEach(i=>returns.delete(railKey(i,want[i])));stage='fetch'}
+function deliver(){clearTimeout(scheduled);elapsed=Date.now()-waitStarted;served++;trying=[...want];stage='review'}
 function request(){
  chosen=changed();if(!chosen.length)return;requestCount++;
  if(missingIn(chosen).length){
-   stage='out';missingIn(chosen).forEach(i=>{let k=product.name+', '+items[i]+' '+want[i];missed.set(k,(missed.get(k)||0)+1)});
+   unavailableCount++;stage='out';missingIn(chosen).forEach(i=>{let k=product.name+', '+items[i]+' '+want[i];missed.set(k,(missed.get(k)||0)+1)});
  }else{waitStarted=Date.now();stage='asked';schedule()}
 }
 function printKit(){
@@ -170,7 +214,7 @@ async function makeCard(canvas,p,fit){
 }
 function dialog(title,content){clearTimeout(scheduled);dialogSeq++;$('#inside').innerHTML='<h2 id="modal-title">'+title+'</h2>'+content;if(!modal.open)modal.showModal();modal.scrollTop=0;return dialogSeq}
 function showCard(){
- const n=dialog('My fit card','<canvas id="cardart" width="1200" height="810" aria-label="'+product.name+' '+pair()+'"></canvas><p class="copy">'+(stage!=='done'&&changed().length?'Your card shows what’s in the room. Finish the swap to update it.':'The code opens the set on Surma’s site. Your sizes stay on the card.')+'</p>'+
+ const n=dialog('My fit card','<canvas id="cardart" width="1200" height="810" aria-label="'+product.name+' '+pair()+'"></canvas><p class="copy">'+(stage!=='done'&&changed().length?'This card shows your original sizes. Confirm which pieces you’re keeping to update it.':'The code opens the set on Surma’s site. Your sizes stay on the card.')+'</p>'+
  quick('<button class="button" data-act="download" disabled>Save as image</button>',button('print','Print fitting kit','button secondary'))+quiet(productLink('View this set on Surma','link')));
  makeCard($('#cardart'),product,[...wear]).then(()=>{if(n===dialogSeq&&$('#cardart'))$('[data-act=download]').disabled=false}).catch(()=>{if(n===dialogSeq&&$('#cardart'))$('#cardart').outerHTML='<p>'+product.name+' in '+product.colour+' / '+pair()+'. Use the print option to save this pairing.</p>'});
 }
@@ -190,13 +234,20 @@ document.addEventListener('click',async e=>{
  const a=b.dataset.act,d=b.dataset;
  if(tillAction(b))return;
  if(walkAction(a,d))return;
+ if(d.match!==undefined&&stage==='review'&&chosen.length===2){
+    const i=+d.match;
+    if(![wear[i],want[i]].includes(d.fit))return;
+    trying[i]=d.fit;
+    draw({still:true,focus:'[data-match="'+i+'"][data-fit="'+d.fit+'"]'});
+    announce('Your pairing. '+pair(trying));return;
+ }
  if(d.photo!==undefined){pic=+d.photo;updateVisual();$('[data-photo="'+pic+'"]').focus({preventScroll:true});return}
  if(d.piece!==undefined&&stage==='choose'){
     want[+d.piece]=d.size;draw({still:true,focus:'[data-piece="'+d.piece+'"][data-size="'+d.size+'"]'});announce('Selected '+pair(want));return;
  }
  if(d.look!==undefined){modal.close();if(+d.look!==pi)start(+d.look);draw({toTop:true});return}
  switch(a){
- case 'resume':modal.close();view='shopper';schedule();break;
+ case 'resume':modal.close();view='shopper';schedule();return draw({toTop:true});
  case 'guide':return showGuide();
  case 'fit':return dialog(product.name+' fit','<img class="guidephoto" src="'+idPhoto(1)+'" alt="Detail of '+product.name+'"><p class="copy">'+product.cut+'</p>'+quick(button('dismiss','Back to the fitting room'))+quiet(productLink('See Surma’s size guide','link')));
  case 'dismiss':return modal.close();
@@ -213,18 +264,27 @@ document.addEventListener('click',async e=>{
  case 'staff':case 'shopper':view=a;schedule();break;
  case 'reset':start(0,true);if(['#window','#table'].includes(location.hash))view=location.hash.slice(1);break;
  case 'clear':start(pi);break;
+ case 'returned':returns.clear();break;
  case 'mode':manual=!manual;schedule();break;
  case 'ask':if(stage!=='choose')return;request();break;
  case 'partial':if(stage!=='out')return;missingIn(chosen).forEach(i=>want[i]=wear[i]);request();break;
- case 'choose':case 'cancel':clearTimeout(scheduled);stage='choose';view='shopper';break;
+ case 'choose':case 'cancel':
+   clearTimeout(scheduled);
+   receiptShown=false;
+   if(stage==='fetch'||stage==='review')chosen.forEach(i=>toRail(i,want[i]));
+   if(pending())cancelled++;
+   stage='choose';view='shopper';break;
  case 'missing0':case 'missing1':{
    if(!pending())return;const i=Number(a.slice(-1));if(!chosen.includes(i))return;
-   clearTimeout(scheduled);missing[pi][i].add(want[i]);let key=product.name+', '+items[i]+' '+want[i];missed.set(key,(missed.get(key)||0)+1);stage='out';break;
+   clearTimeout(scheduled);
+   if(stage==='fetch')chosen.filter(j=>j!==i).forEach(j=>toRail(j,want[j]));
+   unavailableCount++;missing[pi][i].add(want[i]);let key=product.name+', '+items[i]+' '+want[i];missed.set(key,(missed.get(key)||0)+1);stage='out';break;
  }
- case 'pick':if(stage!=='asked')return;stage='fetch';break;
+ case 'pick':if(stage!=='asked')return;collect();break;
  case 'give':if(stage!=='fetch')return;deliver();break;
- case 'accept':if(stage!=='review')return;wear=[...want];stage='done';break;
- case 'reject':case 'keep':want=[...wear];stage='done';break;
+ case 'accept':if(stage!=='review')return;decideFit(trying);break;
+ case 'reject':if(stage!=='review')return;decideFit(wear);break;
+ case 'keep':want=[...wear];stage='done';break;
  default:return;
  }
  draw({toTop:true});

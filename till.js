@@ -63,6 +63,7 @@ function tillAction(b){
    return true;
  }
  if(action==='wrap'&&till.checked.size===2){
+   receiptShown=true;
    dialog('Sample receipt','<div class="till-paper receipt"><img class="logo" src="./assets/surma.svg" alt="Surma"><h3>'+product.name+'</h3><p>'+product.colour+'</p>'+
    line('Kurta',wear[0])+line('Pants',wear[1])+'<div class="total">'+line('1 set',product.price)+'</div><p class="demo-stamp">Sample only. No payment taken.</p></div>'+
    '<p class="copy">Both sizes stay together on one receipt. The pieces you tried and returned go back to their own drawers.</p>'+
