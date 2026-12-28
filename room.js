@@ -227,23 +227,27 @@ function request(){
    unavailableCount++;stage='out';missingIn(chosen).forEach(recordMiss);
  }else{waitStarted=Date.now();stage='asked';schedule()}
 }
+// The paper test can cover both curtains. Its room number never changes the live fitting.
+const paperChoice=()=>modal.open&&$('#print-room')?.value==='01'?'01':'02';
+let printingRoom=null;
 function printKit(){
+ const room=printingRoom||paperChoice();
  const look=products[displayedStyle()];
  const sizes=sizesFor(look);
  const flags=items.map(label=>'<section class="paper-tag">'+
-  '<div class="tag-head"><i></i><h3>'+label+'</h3><span>Room 02</span></div>'+
+  '<div class="tag-head"><i></i><h3>'+label+'</h3><span>Room '+room+'</span></div>'+
   '<div class="tag-style"><strong>'+look.name+'</strong><span>'+look.colour+'</span></div>'+
   '<div class="tag-track" style="--size-count:'+sizes.length+'">'+sizes.map(v=>'<b><span>'+v+'</span><i></i></b>').join('')+'</div>'+
   '<div class="clip-key">Clip the edge or circle a size.</div></section>').join('');
- const pocket='<div class="pattern"><section class="pocket-face"><div class="pocket-number">02</div>'+
+ const pocket='<div class="pattern"><section class="pocket-face"><div class="pocket-number">'+room+'</div>'+
   '<h3>Please knock.</h3><p>I’ll let you know when I’m ready.</p>'+
   '<img class="pocket-logo" alt="Surma" src="./assets/surma.svg"></section>'+
   '<div class="tab left-tab">Fold back</div><div class="tab right-tab">Fold back</div><div class="tab bottom-tab">Fold back</div>'+
   '<div class="check-ruler"><span></span>30 mm at actual size</div></div>';
  const steps='<div class="kit-steps">'+
-  '<section><h3>01 &nbsp; Test the reach</h3><p>Tape the tabs to a board where two curtains overlap. Face the pocket out. Leave the top open. Can you reach it seated inside?</p></section>'+
+  '<section><h3>01 &nbsp; Test the reach</h3><p>Tape the tabs to a board where two curtains overlap. Face the pocket out. Leave the top open. Can you reach it from the bench?</p></section>'+
   '<section><h3>02 &nbsp; Hide the size</h3><p>Use a 25 mm paper clip to mark '+(look.id==='blue'?'M on the kurta':'L on the pants')+'. Slip the tag in to the dark line. Check from outside that the size is hidden.</p></section>'+
-  '<section><h3>03 &nbsp; Bring the swap</h3><p>On each pass, collect every tag. Say “I’ve got your tag.” Check style, colour and size in private. Return each tag with its piece.</p></section></div>';
+  '<section><h3>03 &nbsp; Bring the swap</h3><p>Say “I’ve got your tag.” Shield the clip. Use one apron pocket per room. Check the labels in private. Knock and wait for a reply.</p></section></div>';
  const card='<div class="paper-card"><section class="take-home"><div><img class="brand" alt="Surma" src="./assets/surma.svg"><strong>My fit</strong></div>'+
   '<h3>'+look.name+'</h3><p>'+look.colour+' / '+look.fabric+'</p>'+
   '<div class="sizes-in-ink">Kurta <span></span> Pants <span></span></div>'+
@@ -251,7 +255,7 @@ function printKit(){
   '<section class="colour-home"><div class="wear-with">I’ll wear it with <span></span></div>'+
   '<div class="swatch-half"><div class="patch">Attach fabric here</div><strong>Match at home</strong></div>'+
   '<a href="'+source(look)+'" target="_blank" rel="noopener noreferrer"><img alt="Product QR" src="./assets/'+look.id+'-qr.png">Open this set</a></section></div>';
- $('#paper').innerHTML='<header class="print-head"><img alt="Surma" src="./assets/surma.svg"><h2>The fitting pocket</h2><strong>Room 02 &nbsp; / &nbsp; A4</strong></header>'+
+ $('#paper').innerHTML='<header class="print-head"><img alt="Surma" src="./assets/surma.svg"><h2>The fitting pocket</h2><strong>Room '+room+' &nbsp; / &nbsp; A4</strong></header>'+
   '<div class="cut-line"><span>Print at 100% on opaque card.</span><span>Cut on solid outlines.</span><span>Fold on dashed lines.</span></div>'+
   '<div class="printpair">'+flags+pocket+'</div>'+steps+
   '<div class="card-head"><strong>Take the colour home</strong><span>Offer a clean matching offcut. Ask before writing her sizes.</span></div>'+card+
@@ -346,7 +350,8 @@ function showGuide(){
  step('Try '+look.name+'.',request+' '+service)+
  (miss?step('See what’s out of stock.','Request the '+miss[1]+' '+items[miss[0]].toLowerCase()+'. Check the restock list on Shop floor.'):'')+
  step('Check both labels.','Take your fit to the till for one set price. Or save a fit card for later.')+
- '<div class="pocket"><img src="./assets/pocket.jpg" alt="Only the top of a yellow pants tag shows above the curtain pocket"><div><h3>Try it on paper</h3><p>Print the A4 kit. Clip your size and slip the tag in to the dark line. Can someone outside see your size?</p></div></div></div>'+
+ '<div class="pocket"><img src="./assets/pocket.jpg" alt="Only the top of a yellow pants tag shows above the curtain pocket"><div><h3>Try it on paper</h3><p>Clip a size. Slide the tag in until the dark line meets the pocket edge. Is the size hidden?</p>'+
+ '<label class="paper-room">Print for <select id="print-room"><option value="02">Room 02</option><option value="01">Room 01</option></select></label></div></div></div>'+
  quick(button('dismiss','Back to demo'),button('print','Print fitting kit','button secondary'))+
  '<p class="tip">Both roles run on your device. Sample stock only. No orders.</p>');
 }
@@ -398,6 +403,7 @@ document.addEventListener('click',async e=>{
  case 'credits':return showCredits();
  case 'looks':return showLooks();
  case 'print':{
+   printingRoom=paperChoice();
    if(modal.open)modal.close();
    printKit();
    await Promise.allSettled([...Array.from($('#paper').querySelectorAll('img'),i=>i.decode()),...[400,500,600].map(n=>document.fonts.load(n+' 14px Outfit'))]);
@@ -437,6 +443,7 @@ document.addEventListener('click',async e=>{
  draw({toTop:true});
 });
 window.addEventListener('beforeprint',printKit);
+window.addEventListener('afterprint',()=>{printingRoom=null});
 function previewPair(route){
  if(protectFitting())return;
  if(stage!=='done'){

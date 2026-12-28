@@ -36,7 +36,9 @@ Cut out the two tags, pocket and swatch card. Fold the three pocket tabs back an
 
 Try this with two people and two overlapping pieces of opaque fabric before sewing anything. Put the pocket on the outer layer by the overlap, facing the fitting bay. One person sits behind the inner layer and reaches between the two to tuck in the tag. The other checks from straight ahead and both sides. Can they see the garment and room number without seeing the size or into the room? Test the top and bottom size rows and check that the clip stays put. Move the pocket or adjust the overlap if either person has to pull a curtain open. These are proposed tests.
 
-For a shop trial, hang the two tags on the matching hanger. A shopper can ask for help directly or skip the check-in. The associate collects all tags on each pass, acknowledges the request quietly and checks the style, colour and size in private. Keep each room’s tags together. Knock and wait for permission. Return the tag with its piece and reset the clips between fittings. The take-home card folds in half and leaves both sizes blank until the shopper asks for them.
+For a shop trial, attach the two matching tags to each hanger when assigning the room. Keep the bench seat closest to the curtain clear. Check the sightline in the mirror as well as the gap between curtains. If the pocket is out of reach, reposition it or arrange a quiet check-in. The shopper can decline.
+
+To test both rooms, print one kit for Room 02. Choose a second style, open **Demo guide**, select **Room 01** under **Print for** and use **Print fitting kit**. This changes the paper only. Clip a different size for each room. Collect every tag, covering the marked rows as you lift it. Keep one numbered apron pocket per room. Check style, colour and size in private. Knock, wait for a reply and return each tag with its piece. Reset the clips between fittings. Leave the take-home card blank unless the shopper asks for her sizes.
 
 ## Test the shop window
 

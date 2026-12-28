@@ -10,16 +10,16 @@ const stops=[
   'If the last L sells','Check the drawers. Change the display to a pair the shop can still offer.'],
  ['The fabric table','She lifts both hems. The lilac salwar tapers at the ankle. The wide farshi has checks woven into the cloth.',
   'If she wants to browse alone','Point out the fitting rooms and step back. Leave both cuts in reach and both prices in view.'],
- ['Room 02','The pants pinch when she sits. She clips L on the yellow tag and slips it into the pocket where the curtains overlap.',
-  'If both rooms need help','Check both pockets. Keep each room’s tags together. Tell each shopper when you’ll return without saying her size aloud.'],
- ['The size drawers','The associate finds the lilac L pants, knocks and waits for a reply. The shopper keeps the kurta on.',
+ ['Room 02','The pants pinch as she sits on the bench inside. She clips L on the pants tag and slips it into the curtain pocket.',
+  'If both rooms need help','Shield each clip as you lift the tag. Keep one apron pocket for Room 01 and one for 02. Tell each shopper when you’ll return.'],
+ ['The size drawers','The associate matches “Silver Hoops, Lilac, L” to the pants label. She brings only the pants to Room 02, knocks and waits.',
   'If the drawer is empty','Return the tag. Ask before offering a different cut. Note the missing size for restocking.'],
  ['The till','The M kurta and L pants go on one receipt. Two labels, one charge of ₹2,990.',
   'If she wants to think it over','Offer a swatch card. She writes “I’ll wear it with Mum’s indigo dupatta.” Add sizes only if she asks.']
 ];
 function showPlan(){
  return '<div class="plan-art" role="group" aria-label="Select a stop in the store">'+
- '<img src="./assets/plan.jpg" width="1254" height="1254" alt="Concept plan. The window sits left of the entrance. There is space on both sides of the steel table. The fitting rooms are at the back, drawers on the left and the till by the door.">'+
+ '<img src="./assets/plan.jpg" width="1254" height="1254" alt="The window sits left of the entrance. Walk around the steel table to the two fitting rooms at the back. The open room shows the bench inside. Size drawers line the left wall. The till is by the door.">'+
  stops.map(([title],i)=>'<button class="pin" data-stop="'+i+'" aria-label="'+(i+1)+'. '+title+'" aria-controls="stop-story">'+(i+1)+'</button>').join('')+
  '</div><div class="welcome plan-copy">'+
  '<div class="plan-kicker"><p>A visit without a phone</p><span id="stop-n"></span></div>'+
@@ -27,6 +27,17 @@ function showPlan(){
  '<div class="plan-controls"><button class="button secondary" data-act="plan-back">Back</button>'+
  '<button class="button" data-act="plan-next"></button></div>'+
  '<p class="hint">Select a number to explore the store.</p></div>';
+}
+function mountPlan(){
+ const drawing=$('.plan-art img');
+ const missingDrawing=()=>{
+   if(!drawing.isConnected)return;
+   drawing.hidden=true;
+   $('#walk').classList.add('plan-list');
+ };
+ drawing.addEventListener('error',missingDrawing,{once:true});
+ if(drawing.complete&&!drawing.naturalWidth)missingDrawing();
+ setStop(stopIndex);
 }
 function setStop(i){
  const [title,story,issue,response]=stops[i];
@@ -133,7 +144,7 @@ function presentStore(options){
  const outside=view==='window',plan=view==='plan';
  walk.className=plan?'plan':outside?'street':'table';
  walk.innerHTML=plan?showPlan():outside?showWindow():showTable();
- if(plan)setStop(stopIndex);else if(outside)mountWindow();else switchTable(tableCut);
+ if(plan)mountPlan();else if(outside)mountWindow();else switchTable(tableCut);
  document.title=(plan?'Store plan':outside?'Window':'Cut table')+' · The Fit Issue for Surma';
  if(!options.still)animate(walk,'enter');
  if(options.toTop){
