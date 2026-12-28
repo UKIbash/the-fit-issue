@@ -38,6 +38,12 @@ Try this with two people and two overlapping pieces of opaque fabric before sewi
 
 For a shop trial, hang the two tags on the matching hanger. A shopper can ask for help directly or skip the check-in. The associate collects all tags on each pass, acknowledges the request quietly and checks the style, colour and size in private. Keep each room’s tags together. Knock and wait for permission. Return the tag with its piece and reset the clips between fittings. The take-home card folds in half and leaves both sizes blank until the shopper asks for them.
 
+## Test the shop window
+
+[Open the A4 trial sheet](https://ukibash.github.io/the-fit-issue/window-test.pdf). Print one copy or use a PDF reader that saves form entries. The sheet is blank and the calculations are manual.
+
+Keep Silver Hoops, its price and the service inside the shop the same. For four Tuesdays and four Saturdays, follow the two window displays on the sheet. One observer can count approaches and entries in two short sessions while the fitting associate stays with the rooms. At closing, add the full day's fitting and till totals. Compare Tuesdays with Tuesdays and Saturdays with Saturdays. The short street counts measure entry rate. The sales measure is the number of receipts containing a set per trading day.
+
 ## Run locally
 
 Serve the repository root with any static web server. The site needs no build step, API keys or payments.
