@@ -77,9 +77,10 @@ function updateVisual(){
  document.querySelectorAll('nav [data-act]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.act===(walks()?'window':view))));
  $('#count').hidden=!pending();
 }
+const radioState=selected=>'role="radio" aria-checked="'+selected+'" tabindex="'+(selected?'0':'-1')+'"';
 function selectRow(i){
- return '<fieldset><legend><span class="between"><span>'+items[i]+'</span><span class="now">In the room &nbsp;<b>'+wear[i]+'</b></span></span></legend><div class="sizes">'+
- sizes.map(z=>'<button class="size" data-piece="'+i+'" data-size="'+z+'" aria-pressed="'+(want[i]===z)+'" aria-label="'+items[i]+' '+z+'">'+z+'</button>').join('')+'</div></fieldset>';
+ return '<fieldset><legend><span class="between"><span>'+items[i]+'</span><span class="now">In the room &nbsp;<b>'+wear[i]+'</b></span></span></legend><div class="sizes" role="radiogroup" aria-label="'+items[i]+' size">'+
+ sizes.map(z=>'<button class="size" data-piece="'+i+'" data-size="'+z+'" '+radioState(want[i]===z)+' aria-label="'+items[i]+' '+z+'">'+z+'</button>').join('')+'</div></fieldset>';
 }
 function choosePanel(){
  const list=changed();
@@ -94,10 +95,10 @@ function choosePanel(){
 const reqLines=()=>chosen.map(i=>line(items[i]+' '+want[i],'Drawer '+(i?'P':'K')+'–'+want[i]));
 const reqHeading=()=>'<div class="between"><span class="eyeline">Room 02 / '+product.name+'</span><span id="clock"></span></div>';
 function comparePieces(){
- const row=(label,i)=>'<div class="match-row" role="group" aria-label="'+label+'"><strong>'+label+'</strong>'+
- [wear[i],want[i]].map((size,k)=>'<button data-match="'+i+'" data-fit="'+size+'" aria-pressed="'+(trying[i]===size)+'" aria-label="'+label+' '+(k?'new':'original')+' '+size+'">'+
+ const row=(label,i)=>'<div class="match-row" role="radiogroup" aria-label="'+label+' to keep"><strong>'+label+'</strong>'+
+ [wear[i],want[i]].map((size,k)=>'<button data-match="'+i+'" data-fit="'+size+'" '+radioState(trying[i]===size)+' aria-label="'+label+' '+(k?'new':'original')+' '+size+'">'+
  '<span>'+(k?'New':'Original')+'</span> '+size+'</button>').join('')+'</div>';
- return '<span class="eyeline">Room 02 / '+product.name+'</span><h2>Which pieces fit?</h2>'+
+ return '<span class="eyeline">Room 02 / '+product.name+'</span><h1 class="step-title">Which pieces fit?</h1>'+
  '<p class="copy">Keep the pieces you like from either pair. We’ll put the others back.</p>'+
  '<div class="matching">'+items.map(row).join('')+'</div>'+
  '<p class="your-pair">'+pair(trying)+'</p>'+
@@ -117,18 +118,18 @@ function customer(){
  if(stage==='out')return lostPanel();
  if(pending()){
  const desc=stage==='asked'?'The shop team has your request. You can stay in the room.':'An associate will knock. Reach around the curtain when you’re ready.';
- return reqHeading()+'<h2>'+(stage==='asked'?'Request sent':'On the way')+'</h2><p class="copy">'+desc+'</p>'+
+ return reqHeading()+'<h1 class="step-title">'+(stage==='asked'?'Request sent':'On the way')+'</h1><p class="copy">'+desc+'</p>'+
  slip(line('Bringing',summary(chosen)),line('In the room',pair()))+
  (manual?'<p class="notice">You’re playing both roles. Switch to the shop floor to continue.</p>':'<p class="fitnote">The demo team will respond automatically. You can also take over on the shop floor.</p>')+
  quick(button('staff','See shop floor'),button('cancel','Cancel request','button secondary'));
  }
  if(stage==='review'){
  if(chosen.length===2)return comparePieces();
- return '<span class="eyeline">Delivered to Room 02</span><h2>How does it feel?</h2>'+moodTest()+
+ return '<span class="eyeline">Delivered to Room 02</span><h1 class="step-title">How does it feel?</h1>'+moodTest()+
  slip(line('Original',pair()),line('Trying now',pair(want)))+
  quick(button('accept','Keep '+summary(chosen)),button('reject','Stay with original','button secondary'))+quiet(small('choose','Try another size'));
  }
- return '<span class="eyeline">Your fit / '+product.name+'</span><h2>That’s your pair</h2><p class="copy">Ready to wrap it up? Check both labels at the demo till. If you’d like more time, take a fit card home.</p>'+
+ return '<span class="eyeline">Your fit / '+product.name+'</span><h1 class="step-title">That’s your pair</h1><p class="copy">Ready to wrap it up? Check both labels at the demo till. If you’d like more time, take a fit card home.</p>'+
  slip(line('Kurta',wear[0]),line('Pants',wear[1]),line('One set',product.price))+
  quick(button('till','Take to the till'),button('card',icon('wallet')+'My fit card','button secondary'))+
  quiet(small('choose','Adjust fit'),small('looks','Try another set'),small('print','Print fitting kit'));
@@ -136,17 +137,17 @@ function customer(){
 function staffPanel(){
  let html='';
  if(pending()){
-   html=reqHeading()+'<h2>'+(stage==='asked'?'Pick '+summary(chosen):'Ready to hand over')+'</h2><p class="copy">'+product.name+' in '+product.colour+'. '+(stage==='asked'?'Check the style, colour and size against the request. Leave the pieces that fit in the room.':'Knock once. Wait for her cue, then pass the swap around the closed curtain.')+'</p>'+
+   html=reqHeading()+'<h1 class="step-title">'+(stage==='asked'?'Pick '+summary(chosen):'Ready to hand over')+'</h1><p class="copy">'+product.name+' in '+product.colour+'. '+(stage==='asked'?'Check the style, colour and size against the request. Leave the pieces that fit in the room.':'Knock once. Wait for her cue, then pass the swap around the closed curtain.')+'</p>'+
    slip(...reqLines())+quick(stage==='asked'?button('pick','Mark picked up'):button('give','Mark delivered'))+
    quiet(...chosen.map(i=>small('missing'+i,'Missing '+items[i].toLowerCase())),small('shopper','Back to room'));
  }else if(stage==='review'){
-   html='<span class="eyeline">Room 02</span><h2>Delivered</h2><p class="copy">Give her time to try the new fit. Collect only what she hands back.</p>'+slip(line('Delivered',summary(chosen)),line('Wait time',duration(elapsed)))+quick(button('shopper','Compare sizes in the room'));
+   html='<span class="eyeline">Room 02</span><h1 class="step-title">Delivered</h1><p class="copy">Give her time to try the new fit. Collect only what she hands back.</p>'+slip(line('Delivered',summary(chosen)),line('Wait time',duration(elapsed)))+quick(button('shopper','Compare sizes in the room'));
  }else if(stage==='done'){
-   html='<span class="eyeline">Room 02 / Ready to wrap</span><h2>One set, two scans</h2><p class="copy">Check the style and colour on both labels. Scan each size separately and charge for one set if she buys.</p>'+slip(line(product.name,product.colour),line('Sizes',pair()),line('Set total',product.price))+quick(button('till','Check both labels'),button('clear','Clear room','button secondary'))+quiet(small('card','View fit card'));
+   html='<span class="eyeline">Room 02 / Ready to wrap</span><h1 class="step-title">One set, two scans</h1><p class="copy">Check the style and colour on both labels. Scan each size separately and charge for one set if she buys.</p>'+slip(line(product.name,product.colour),line('Sizes',pair()),line('Set total',product.price))+quick(button('till','Check both labels'),button('clear','Clear room','button secondary'))+quiet(small('card','View fit card'));
  }else if(stage==='out'){
-   html='<span class="eyeline">Room 02 / Missing stock</span><h2>Check another option</h2><p class="copy">Offer to check the product page together. The missing sizes are in the restock list below.</p>'+quick(button('shopper','Return to fitting room'));
+   html='<span class="eyeline">Room 02 / Missing stock</span><h1 class="step-title">Check another option</h1><p class="copy">Offer to check the product page together. The missing sizes are in the restock list below.</p>'+quick(button('shopper','Return to fitting room'));
  }else{
-   html='<span class="eyeline">Shop floor / Room 02</span><h2>Ready for a request</h2><p class="copy">When a shopper asks for a new size, you’ll see the piece, drawer and room number here.</p>'+
+   html='<span class="eyeline">Shop floor / Room 02</span><h1 class="step-title">Ready for a request</h1><p class="copy">When a shopper asks for a new size, you’ll see the piece, drawer and room number here.</p>'+
    slip(line('Room 02',product.name),line('Current fit',pair()))+quick(button('shopper','Return to fitting room'));
  }
  if(returns.size){
@@ -229,6 +230,16 @@ function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="c
 function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The room and shop floor illustrations are AI concept images created for this design study.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
 modal.addEventListener('close',()=>{dialogSeq++;schedule()});
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+$panel.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||!e.target.matches('[role="radio"]'))return;
+ const row=[...e.target.closest('[role="radiogroup"]').querySelectorAll('[role="radio"]')];
+ const i=row.indexOf(e.target),n=row.length;
+ const next={ArrowRight:i+1,ArrowDown:i+1,ArrowUp:i-1,ArrowLeft:i-1,Home:0,End:n-1}[e.key];
+ if(typeof next!=='number')return;
+ e.preventDefault();
+ row[(next+n)%n].click();
+ document.activeElement.scrollIntoView({block:'nearest',inline:'nearest'});
+});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const a=b.dataset.act,d=b.dataset;

@@ -46,7 +46,7 @@ fieldset{min-width:0;margin-top:1.45rem}
 legend{width:100%;font:550 1.19rem var(--type);margin-bottom:.6rem}legend .now{font:500 .9rem var(--body);color:var(--mute)}
 .sizes{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(4px,.52vw,9px)}
 .size{height:clamp(46px,5.75svh,57px);font:500 1.02rem var(--type);border:1px solid #c3bbb2;border-radius:3px;letter-spacing:-.025em}
-.size:hover{border-color:var(--wine);background:#f1e7df}.size[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.size:hover{border-color:var(--wine);background:#f1e7df}.size[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:white}
 .fitnote{margin:.95rem 0 0;font-size:.92rem;line-height:1.5;color:var(--mute)}
 .quick{gap:1rem;margin-top:1.6rem}.quick>*{flex:1}
 .button{display:flex;gap:.7rem;align-items:center;justify-content:center;background:var(--wine);border:1px solid var(--wine);color:white;min-height:55px;padding:.78rem 1.1rem;font:500 1.1rem/1.27 var(--type);text-decoration:none;text-align:center;border-radius:3px}
@@ -56,8 +56,8 @@ legend{width:100%;font:550 1.19rem var(--type);margin-bottom:.6rem}legend .now{f
 .tip{font-size:.91rem;color:var(--mute);text-align:center;margin-top:.92rem}
 .base{display:flex;align-items:center;gap:1.2rem;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--rule);font-size:.82rem;color:var(--mute);padding:1rem 0 1.15rem}
 .mark{gap:.88rem}.mark strong{letter-spacing:.09em;color:var(--ink);font-weight:600}.options{gap:1.4rem}.base button{font-size:.9rem}
-h2{font-weight:500;font-size:clamp(2.15rem,3.7vw,3.65rem);line-height:1.05;letter-spacing:-.04em;margin:.95rem 0}
-h3{font-size:1.35rem;letter-spacing:-.03em;font-weight:550;line-height:1.15}
+h2,.step-title{font-weight:500;font-size:clamp(2.15rem,3.7vw,3.65rem);line-height:1.05;letter-spacing:-.04em;margin:.95rem 0}
+h3,.trial h2{font-size:1.35rem;letter-spacing:-.03em;font-weight:550;line-height:1.15}
 .copy{font-size:1rem;color:var(--mute);line-height:1.6;margin:.8rem 0 1.4rem}
 .slip{padding:1.3rem 1.5rem;background:#e5dafa;margin:1.6rem 0;border-radius:3px;position:relative}
 .slip:after,.slip:before{content:"";position:absolute;width:6px;inset:0 auto 0 0;background:radial-gradient(circle at 0 50%,var(--paper) 4px,transparent 4.5px) 0 0/6px 13px repeat-y}

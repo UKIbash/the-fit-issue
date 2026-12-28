@@ -77,7 +77,7 @@ function presentStore(options){
 }
 function moodTest(){
  const [title,advice]=trialNotes[pi];
- return '<section class="trial"><h3>'+title+'</h3><p>'+advice+'</p></section>';
+ return '<section class="trial"><h2>'+title+'</h2><p>'+advice+'</p></section>';
 }
 function walkAction(act,data){
  if((data.cut!==undefined||act==='other-cut')&&view==='table'){

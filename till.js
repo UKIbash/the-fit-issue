@@ -30,7 +30,7 @@ function renderTill(previous){
  const description=both?'Both labels match. The two pieces count as one set.':'Tap each label to simulate a scan. Check the style, colour and size.';
  const scanButtons=items.map((label,i)=>{
    const checked=till.checked.has(i);
-   return '<button class="scan" data-scan="'+i+'" aria-label="'+(checked?'Checked ':'Scan ')+label+' '+wear[i]+'" aria-pressed="'+checked+'">'+
+   return '<button class="scan" data-scan="'+i+'" aria-pressed="'+checked+'">'+
    '<span>'+label+'</span><strong>'+wear[i]+'</strong><span class="scan-state">'+(checked?icon('tick')+' Checked':'Scan label')+'</span></button>';
  }).join('');
  const missing=[0,1].find(i=>!till.checked.has(i));
