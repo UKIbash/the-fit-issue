@@ -309,15 +309,16 @@ function printKit(){
  const card='<div class="paper-card"><section class="take-home"><div><img class="brand" alt="Surma" src="./assets/surma.svg"><strong>My fit</strong></div>'+
   '<h3>'+look.name+'</h3><p>'+look.colour+' / '+look.fabric+'</p>'+
   '<div class="sizes-in-ink">Kurta <span></span> Pants <span></span></div>'+
-  '<p class="home-how">On surma.in, tap “Want Different Sizes”.</p></section>'+
+  '<p class="home-how">The QR code carries only the product link.<br>On surma.in, tap “Want Different Sizes”.</p></section>'+
   '<section class="colour-home"><div class="wear-with">I’ll wear it with <span></span></div>'+
   '<div class="swatch-half"><div class="patch">Attach fabric here</div><strong>Match at home</strong></div>'+
-  '<a href="'+source(look)+'" target="_blank" rel="noopener noreferrer"><img alt="Product QR" src="./assets/'+look.id+'-qr.png">Open this set</a></section></div>';
+  '<a href="'+source(look)+'" target="_blank" rel="noopener noreferrer"><img alt="Product QR" src="./assets/'+look.id+'-qr.png">Open this set</a></section>'+
+  '<div class="shade-band" style="background:'+look.tint+'"><div><img alt="Surma" src="./assets/surma.svg"><strong>'+look.colour+'</strong></div></div></div>';
  $('#paper').innerHTML='<header class="print-head"><img alt="Surma" src="./assets/surma.svg"><h2>The fitting pocket</h2><strong>Room '+room+' &nbsp; / &nbsp; A4</strong></header>'+
   '<div class="cut-line"><span>Print at 100% on opaque card.</span><span>Cut on solid outlines.</span><span>Fold on dashed lines.</span></div>'+
   '<div class="printpair">'+flags+pocket+'</div>'+steps+
   '<div class="card-head"><strong>Take the colour home</strong><span>Offer a clean matching offcut. Ask before writing her sizes.</span></div>'+card+
-  '<footer class="kit-foot"><span>The Fit Issue &nbsp; / &nbsp; BRICK &amp; BOLD &nbsp; / &nbsp; Store concept</span><span>The code opens the product page without sharing sizes.</span></footer>';
+  '<footer class="kit-foot"><span>The Fit Issue &nbsp; / &nbsp; BRICK &amp; BOLD</span><span>Fold the sizes over the swatch. Write a styling tip beside the colour strip if she asks.</span></footer>';
 }
 const imageReady=async url=>{const im=new Image();im.src=url;await im.decode();return im};
 async function loadCardArt(p){

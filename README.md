@@ -40,6 +40,14 @@ For a shop trial, attach the two matching tags to each hanger when assigning the
 
 To test both rooms, print one kit for Room 02. Choose a second style, open **Demo guide**, select **Room 01** under **Print for** and use **Print fitting kit**. This changes the paper only. Clip a different size for each room. Collect every tag, covering the marked rows as you lift it. Keep one numbered apron pocket per room. Check style, colour and size in private. Knock, wait for a reply and return each tag with its piece. Reset the clips between fittings. Leave the take-home card blank unless the shopper asks for her sizes.
 
+## A swatch to take home
+
+The shopper can take a card without buying anything. Offer the pencil for “I’ll wear it with…”. If she asks for advice, write a line on the back of the size panel while the card is flat. Use a detail she mentioned, such as the silver juttis she plans to wear. Keep sizes on the inside and only write them with her permission.
+
+Match a clean fabric offcut to the actual garment in daylight. If the shade is off, leave the patch empty. The printed colour identifies the set but cannot reproduce the cloth. Tape the offcut inside the marked square, clear of the code. Fold the size panel over the swatch along the dashed line. The shade and Surma wordmark should still show beside the note.
+
+For a paper test, close the card and check that neither size shows. Open it and scan the code. It should go straight to that style and colour on Surma with no sizes in the link. No stock is reserved.
+
 ## Test the shop window
 
 [Open the A4 trial sheet](https://ukibash.github.io/the-fit-issue/window-test.pdf). Print one copy or use a PDF reader that saves form entries. The sheet is blank and the calculations are manual.
