@@ -4,13 +4,15 @@ An independent fitting room concept for the BRICK & BOLD design competition. Thi
 
 ## Try it
 
+[Try the kurta swap](https://ukibash.github.io/the-fit-issue/#kurta). In a [Silver Hoops review](https://surma.in/products/silver-hoops-kurta-set-in-blue#pdp-reviews) dated 26 August 2026, a shopper liked her L pants and wished she had chosen an M top. This proposed fitting starts with both pieces in L. Select **Request M kurta** and keep the pants on. Try reaching forward before deciding which kurta to keep. The swap is a demonstration of how staff could help.
+
 [Open the illustrated store plan](https://ukibash.github.io/the-fit-issue/#plan) and select any of the five numbers to follow a visit without a phone. See how the team would handle a busy fitting bay, a missing size or a customer who wants time to decide.
 
 [Start in the street](https://ukibash.github.io/the-fit-issue/#window) to flip the yellow tag and step up to the fabric table. Choose a tapered salwar or a wide farshi. The outfit follows you into the fitting room.
 
 The sign shows the whole set price. To test the window when the last pair sells out, request L pants in Silver Hoops and switch to **Shop floor**. Mark the pants missing. Select **Walk in** again. The yellow tag now flips to S instead of L. A second look at the window keeps your fit unless you flip the tag and take the new choice into the room.
 
-[Start in Room 02](https://ukibash.github.io/the-fit-issue/) to go directly to Silver Hoops. Request L pants to keep the M kurta on. Wait for the demonstration associate or switch to Shop floor and handle the request yourself. Try XL pants to see a missing size. Change sets for two other silhouettes, or save a fit card after the fitting.
+[Start in Room 02](https://ukibash.github.io/the-fit-issue/) to go directly to Silver Hoops in Lilac. Request L pants to keep the M kurta on. Wait for the demonstration associate or switch to Shop floor and handle the request yourself. Try XL pants to see a missing size. Change sets to compare styles and colours, or save a fit card after the fitting.
 
 Ask for two new sizes and try keeping your original kurta with the new pants. The fit card follows your choices. **Shop floor** shows which pieces to return to each drawer, including any picked up before a cancellation. If one size is missing, you can still request the other piece.
 
@@ -36,7 +38,7 @@ Serve the repository root with any static web server. The site needs no build st
 
 ## Credits
 
-[Surma](https://surma.in/) provides the wordmark, catalogue photographs, product details and sizing references for [Silver Hoops](https://surma.in/products/silver-hoops-kurta-set-in-lilac), [Sudoku Farshi](https://surma.in/products/sudoku-farshi-sets-in-sage-green) and [Sticky Note](https://surma.in/products/sticky-notes-set-in-zesty-green). All brand assets belong to their respective owners. The shop floor and fitting room are concept images created with OpenAI ImageGen. The project has no official affiliation with Surma.
+[Surma](https://surma.in/) provides the wordmark, catalogue photographs, product details and sizing references for Silver Hoops in [Lilac](https://surma.in/products/silver-hoops-kurta-set-in-lilac) and [Breezy Blue](https://surma.in/products/silver-hoops-kurta-set-in-blue), [Sudoku Farshi](https://surma.in/products/sudoku-farshi-sets-in-sage-green) and [Sticky Note](https://surma.in/products/sticky-notes-set-in-zesty-green). All brand assets belong to their respective owners. The shop floor and fitting room are concept images created with OpenAI ImageGen. The project has no official affiliation with Surma.
 
 [Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) and [Montserrat](https://github.com/google/fonts/tree/main/ofl/montserrat) come from Google Fonts. For consistent rendering, the site uses static WOFF2 subsets generated from the variable originals with FontTools. The OFL licence files are included in assets.
 

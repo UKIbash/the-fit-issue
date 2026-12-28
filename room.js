@@ -2,8 +2,10 @@
 const products = [
   {id:'hoops',name:'Silver Hoops',colour:'Lilac',tint:'#c5afe1',fabric:'Cotton chambray',price:'₹2,990',path:'silver-hoops-kurta-set-in-lilac',cut:'A relaxed kurta with a tapered salwar. Try sitting down with your phone in your pocket to check the waistband.',out:[[],['XL']]},
   {id:'farshi',name:'Sudoku Farshi',colour:'Sage Green',tint:'#b3bd99',fabric:'Woven cotton',price:'₹2,990',path:'sudoku-farshi-sets-in-sage-green',cut:'A straight kurta and wide pants with an elasticated back. Walk a few steps in your shoes to check the hem.',out:[['S'],[]]},
-  {id:'note',name:'Sticky Note',colour:'Zesty Green',tint:'#dbc445',fabric:'Cotton and lyocell',price:'₹3,190',path:'sticky-notes-set-in-zesty-green',cut:'The kurta comes up roomy. For a closer fit, try going down one kurta size while keeping your usual pants size.',out:[[],['S']]}
+  {id:'note',name:'Sticky Note',colour:'Zesty Green',tint:'#dbc445',fabric:'Cotton and lyocell',price:'₹3,190',path:'sticky-notes-set-in-zesty-green',cut:'The kurta comes up roomy. For a closer fit, try going down one kurta size while keeping your usual pants size.',out:[[],['S']]},
+  {id:'blue',name:'Silver Hoops',colour:'Breezy Blue',tint:'#92a6cf',fabric:'Cotton chambray',price:'₹2,990',path:'silver-hoops-kurta-set-in-blue',cut:'The kurta has a relaxed cut. If you’d like a closer fit, try the next size down. Reach forward to check that you can still move freely.',out:[['XXL'],[]]}
 ];
+const blueIndex=products.findIndex(p=>p.id==='blue');
 // Follow each style's separate kurta and trouser selectors, not the generic size guide.
 const throughXXXL=['XS','S','M','L','XL','XXL','XXXL'];
 const through4XL=[...throughXXXL,'4XL'];
@@ -27,7 +29,8 @@ let dialogSeq=0;
 // A missing garment stays missing until the demo resets. Use an available
 // sample as the starting pair even if the usual M is no longer in its drawer.
 const sampleOrder=['M','L','S','XL','XS','XXL','XXXL','4XL'];
-const sampleSize=(index,i)=>sampleOrder.find(n=>sizesFor(products[index]).includes(n)&&!missing[index][i].has(n));
+const sampleSize=(index,i)=>index===blueIndex&&!missing[index][i].has('L')?'L':sampleOrder.find(n=>sizesFor(products[index]).includes(n)&&!missing[index][i].has(n));
+const alternateSize=(index,i,worn)=>sampleOrder.find(n=>n!==worn&&sizesFor(products[index]).includes(n)&&!missing[index][i].has(n));
 const startingPair=index=>items.map((_,i)=>sampleSize(index,i));
 function start(index=0,reset=false){
  clearTimeout(scheduled);
@@ -42,8 +45,8 @@ function start(index=0,reset=false){
  }
  pi=index;product=products[pi];stage='choose';view='shopper';pic=0;chosen=[];elapsed=null;fitEdited=false;
  wear=startingPair(pi);want=[...wear];
- const swap=sampleOrder.find(n=>n!==wear[1]&&sizesFor(product).includes(n)&&!missing[pi][1].has(n));
- if(swap)want[1]=swap;
+ const piece=pi===blueIndex?0:1,swap=alternateSize(pi,piece,wear[piece]);
+ if(swap)want[piece]=swap;
  trying=[...wear];
 }
 function beginFitting(){
@@ -94,12 +97,13 @@ function selectRow(i){
 }
 function choosePanel(){
  const list=changed();
+ const intro=pi===blueIndex&&!fitEdited&&wear.every(size=>size==='L')&&want[0]==='M'?'The pants fit. Try a smaller kurta.':'Choose each size separately. One set price.';
  const cta=list.length===0?button('keep','Keep this fit'):button('ask',icon('hanger')+'Request '+summary(list));
  const info=list.length===1?'Keep your '+wear[1-list[0]]+' '+items[1-list[0]].toLowerCase()+' on. We’ll bring just the '+items[list[0]].toLowerCase()+'.':list.length?'We’ll bring both pieces to your fitting room.':'Both pieces are already in the room.';
  return '<div class="between"><span class="eyeline">Room 02 / Demo</span>'+small('looks',icon('swap')+'Change set')+'</div>'+
  '<div class="productline"><h1>'+product.name+'</h1><span class="price">'+product.price+'</span></div>'+
  '<p class="details"><span class="fabric" style="background:'+product.tint+'"></span>'+product.colour+'<i class="sep"></i>'+product.fabric+'</p>'+
- '<p class="intro">Choose each size separately. One set price.</p>'+selectRow(0)+selectRow(1)+
+ '<p class="intro">'+intro+'</p>'+selectRow(0)+selectRow(1)+
  '<p class="fitnote">'+info+'</p>'+quick(cta)+quiet(small('fit','Fit advice'),...(list.length?[small('keep','Keep '+wear[0]+' + '+wear[1])]:[]),small('guide','Demo guide'));
 }
 const reqLines=()=>chosen.map(i=>line(items[i]+' '+want[i],'Drawer '+(i?'P':'K')+'–'+want[i]));
@@ -164,7 +168,7 @@ function staffPanel(){
   html+='<div class="list put-back"><div class="between"><strong>Return to rail</strong>'+small('returned','Mark returned')+'</div>'+
   Array.from(returns.values()).map(r=>'<div class="return-piece"><span>'+r.style+' / '+r.colour+'</span>'+line(r.label,'Drawer '+r.drawer)+'</div>').join('')+'</div>';
  }else if(stage==='done')html+='<p class="fitnote">All pieces accounted for.</p>';
- html+='<div class="list"><strong>Restock list</strong>'+(missed.size?Array.from(missed.entries()).map(([k,n])=>'<p>'+k+' × '+n+'</p>').join(''):'<p>No missing sizes this session.</p>')+'</div>';
+ html+='<div class="list"><strong>Restock list</strong>'+(missed.size?Array.from(missed.values()).map(r=>'<p>'+r.label+' × '+r.count+' / '+r.colour+'</p>').join(''):'<p>No missing sizes this session.</p>')+'</div>';
  const counts=[served+' delivered',...(unavailableCount?[unavailableCount+' unavailable']:[]),...(cancelled?[cancelled+' cancelled']:[]),...(pending()?['1 open']:[])];
  html+='<div class="list service-counts"><span>'+counts.join(', ')+'</span>'+small('mode',manual?'Turn on auto response':'Handle manually')+'</div>';
  return html;
@@ -194,11 +198,16 @@ function schedule(){
 }
 function collect(){chosen.forEach(i=>returns.delete(railKey(i,want[i])));stage='fetch'}
 function deliver(){clearTimeout(scheduled);elapsed=Date.now()-waitStarted;served++;trying=[...want];stage='review'}
+function recordMiss(i){
+ const key=railKey(i,want[i]);
+ const label=product.name+', '+items[i]+' '+want[i];
+ missed.set(key,{label,colour:product.colour,count:(missed.get(key)?.count||0)+1});
+}
 function request(){
  chosen=changed();if(!chosen.length)return;
  fitEdited=true;
  if(missingIn(chosen).length){
-   unavailableCount++;stage='out';missingIn(chosen).forEach(i=>{let k=product.name+', '+items[i]+' '+want[i];missed.set(k,(missed.get(k)||0)+1)});
+   unavailableCount++;stage='out';missingIn(chosen).forEach(recordMiss);
  }else{waitStarted=Date.now();stage='asked';schedule()}
 }
 function printKit(){
@@ -216,7 +225,7 @@ function printKit(){
   '<div class="check-ruler"><span></span>30 mm at actual size</div></div>';
  const steps='<div class="kit-steps">'+
   '<section><h3>01 &nbsp; Make the pocket</h3><p>Tape the three tabs to a board at the curtain edge. Leave the top open and within reach of the seat.</p></section>'+
-  '<section><h3>02 &nbsp; Ask for a swap</h3><p>Use one 25 mm paper clip per tag. Try L on the pants. Slip that tag into the pocket. The size stays hidden.</p></section>'+
+  '<section><h3>02 &nbsp; Ask for a swap</h3><p>Use one 25 mm paper clip per tag. Try '+(look.id==='blue'?'M on the kurta':'L on the pants')+'. Slip that tag into the pocket. The size stays hidden.</p></section>'+
   '<section><h3>03 &nbsp; Bring one piece</h3><p>Check the pocket on each pass. Take the tag, find the piece, knock and wait for her cue. Return the tag too.</p></section></div>';
  const card='<div class="paper-card"><section class="take-home"><div><img class="brand" alt="Surma" src="./assets/surma.svg"><strong>My fit</strong></div>'+
   '<h3>'+look.name+'</h3><p>'+look.colour+' / '+look.fabric+'</p>'+
@@ -260,12 +269,14 @@ function showCard(){
 function showGuide(){
  const index=displayedStyle(),look=products[index],original=index===pi?wear:startingPair(index);
  const miss=oneMissing(index,original);
- const available=['L','M',...sizesFor(look)].find(s=>s!==original[1]&&!missing[index][1].has(s));
- const request=available?'Keep the '+original[0]+' kurta and request '+available+' pants.':'Try a different kurta size or keep both pieces.';
+ const blue=index===blueIndex,change=blue?0:1;
+ const available=alternateSize(index,change,original[change]);
+ const article=blue?(available==='4XL'?'a ':'an '):'';
+ const request=available?'Keep the '+original[1-change]+' '+items[1-change].toLowerCase()+' and request '+article+available+' '+items[change].toLowerCase()+'.':'Try changing the other piece or keep both sizes.';
  const service=manual?'Switch to Shop floor to deliver the swap.':'Wait a few seconds or switch to Shop floor to deliver the swap yourself.';
  const step=(label,desc)=>'<p><strong>'+label+'</strong> '+desc+'</p>';
  dialog('Try a fitting','<div class="demo-guide">'+
- step('Start at the window.','Flip the tag, compare the hems and take a set into Room 02.')+
+ (blue?step('Breezy Blue.','In a '+external(source(look)+'#pdp-reviews','review on Surma')+', a shopper liked her L pants and wished she’d chosen an M kurta.'):step('Start at the window.','Flip the tag, compare the hems and take a set into Room 02.'))+
  step('Try '+look.name+'.',request+' '+service)+
  (miss?step('See what’s out of stock.','Request the '+miss[1]+' '+items[miss[0]].toLowerCase()+'. Check the restock list on Shop floor.'):'')+
  step('Check both labels.','Take your fit to the till for one set price. Or save a fit card for later.')+
@@ -273,7 +284,7 @@ function showGuide(){
  quick(button('dismiss','Back to demo'),button('print','Print fitting kit','button secondary'))+
  '<p class="tip">Both roles run on your device. Sample stock only. No orders.</p>');
 }
-function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="choice" data-look="'+j+'" aria-pressed="'+(j===pi)+'"><img src="./assets/'+p.id+'.jpg" alt=""><span><strong>'+p.name+'</strong>'+p.colour+' / '+p.price+'</span>'+(pi===j?icon('tick'):'')+'</button>').join('')+'<p class="copy">A new set starts with M where available. Save your current fit card first if you’d like to keep it.</p>')}
+function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="choice" data-look="'+j+'" aria-pressed="'+(j===pi)+'"><img src="./assets/'+p.id+'.jpg" alt=""><span><strong>'+p.name+'</strong>'+p.colour+' / '+p.price+'</span>'+(pi===j?icon('tick'):'')+'</button>').join('')+'<p class="copy">Try a kurta swap in Breezy Blue or a pants swap in the other sets. Save your fit card before changing sets.</p>')}
 function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The shop window, floor plan, fabric table and curtain pocket are AI concept images made for this study. The plan shows a proposed layout without a fixed scale.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
 modal.addEventListener('close',()=>{if(!modal.open){dialogSeq++;schedule()}});
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
@@ -323,7 +334,8 @@ document.addEventListener('click',async e=>{
    const name='fit-card-'+product.id+'.png';$('#cardart').toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000)},'image/png');return;
  }
  case 'staff':case 'shopper':view=a;schedule();break;
- case 'reset':start(0,true);if(isWalk(location.hash.slice(1)))view=location.hash.slice(1);break;
+ case 'reset':resetVisit();break;
+ case 'blue-visit':modal.close();start(blueIndex);break;
  case 'clear':start(0);break;
  case 'returned':returns.clear();break;
  case 'mode':manual=!manual;schedule();break;
@@ -340,7 +352,7 @@ document.addEventListener('click',async e=>{
    clearTimeout(scheduled);
    returns.delete(railKey(i,want[i]));
    if(stage==='fetch')chosen.filter(j=>j!==i).forEach(j=>toRail(j,want[j]));
-   unavailableCount++;missing[pi][i].add(want[i]);let key=product.name+', '+items[i]+' '+want[i];missed.set(key,(missed.get(key)||0)+1);stage='out';break;
+   unavailableCount++;missing[pi][i].add(want[i]);recordMiss(i);stage='out';break;
  }
  case 'pick':if(stage!=='asked')return;collect();break;
  case 'give':if(stage!=='fetch')return;deliver();break;
@@ -372,13 +384,29 @@ function protectFitting(){
  dialog('One swap in progress','<p class="copy">'+message+'</p>'+quick(button('resume','Return to Room 02')));
  return true;
 }
-start(0,true);
-if(isWalk(location.hash.slice(1)))view=location.hash.slice(1);
+function resetVisit(){
+ const route=location.hash.slice(1);
+ start(route==='kurta'?blueIndex:0,true);
+ if(isWalk(route))view=route;
+}
+function tryBlue(){
+ if(protectFitting())return;
+ if(pi!==blueIndex){
+  if(pi!==0||fitEdited||stage!=='choose'||windowPick){
+   dialog('Try a different set?','<p class="copy">The kurta swap starts a new fitting in Breezy Blue. Keep your current fitting if you’d like to save your card first.</p>'+quick(button('resume','Keep my fitting'),button('blue-visit','Try Breezy Blue','button secondary')));
+   return;
+  }
+  start(blueIndex);
+ }
+ view='shopper';draw({toTop:true});
+}
+resetVisit();
 window.addEventListener('hashchange',()=>{
  const next=location.hash.slice(1);
- if(next&&!isWalk(next)&&next!=='till')return;
+ if(next&&!isWalk(next)&&next!=='till'&&next!=='kurta')return;
  if(modal.open)modal.close();
  if(isWalk(next))walkAction(next,{});
+ else if(next==='kurta')tryBlue();
  else if(next==='till')previewReceipt();
  else if(!next){view='shopper';schedule();draw({toTop:true})}
 });

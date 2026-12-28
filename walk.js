@@ -45,7 +45,8 @@ const cutGuide=[
 const trialNotes=[
   ['Sit with your phone in a pocket.','A waistband that feels fine in the mirror can pinch on the ride home. Try sitting on the bench before you decide.'],
   ['Take a few steps in your flats.','The wide folds are meant to skim the floor. Check the hem as you walk, then sit to feel the elasticated back.'],
-  ['Reach for the top shelf.','Try the sleeves folded up, then reach forward. For a closer fit, try one size down in the kurta and keep your usual pants.']
+  ['Reach for the top shelf.','Try the sleeves folded up, then reach forward. For a closer fit, try one size down in the kurta and keep your usual pants.'],
+  ['Reach both arms forward.','Does the kurta pull across your back? Try the same movement in both sizes before you decide.']
 ];
 // The physical panel has two faces. A missing piece retires its example pairing.
 function windowSizes(){
@@ -127,7 +128,7 @@ function presentStore(options){
  return true;
 }
 function moodTest(){
- const [title,advice]=trialNotes[pi];
+ const [title,advice]=trialNotes[pi===blueIndex&&chosen[0]===1?0:pi];
  return '<section class="trial"><h2>'+title+'</h2><p>'+advice+'</p></section>';
 }
 function walkAction(act,data){
