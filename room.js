@@ -57,7 +57,8 @@ function decideFit(next){
 }
 const idPhoto=i=>'./assets/'+product.id+['','-detail','-fit'][i]+'.jpg';
 const missingIn=arr=>arr.filter(i=>missing[pi][i].has(want[i]));
-const oneMissing=()=>{for(let i of [1,0])for(const n of missing[pi][i])if(n!==wear[i])return [i,n];return null};
+const displayedStyle=()=>view==='table'?tableCut:view==='window'?0:pi;
+const oneMissing=(index,original)=>{for(const i of [1,0])for(const n of missing[index][i])if(n!==original[i])return [i,n];return null};
 function announce(message){$('#reader').textContent=message}
 function moveToStart(){
   if(matchMedia('(max-width:800px)').matches)window.scrollTo({top:0,behavior:'instant'});
@@ -190,7 +191,7 @@ function request(){
  }else{waitStarted=Date.now();stage='asked';schedule()}
 }
 function printKit(){
- const look=view==='table'?products[tableCut]:view==='window'?products[0]:product;
+ const look=products[displayedStyle()];
  const flags=items.map(label=>'<section class="paper-tag">'+
   '<div class="tag-head"><i></i><h3>'+label+'</h3><span>Room 02</span></div>'+
   '<div class="tag-style"><strong>'+look.name+'</strong><span>'+look.colour+'</span></div>'+
@@ -240,16 +241,23 @@ function showCard(){
  makeCard($('#cardart'),product,[...wear]).then(()=>{if(n===dialogSeq&&$('#cardart'))$('[data-act=download]').disabled=false}).catch(()=>{if(n===dialogSeq&&$('#cardart'))$('#cardart').outerHTML='<p>'+product.name+' in '+product.colour+' / '+pair()+'. Use the print option to save this pairing.</p>'});
 }
 function showGuide(){
- const miss=oneMissing();
- const available=sizes.find(s=>s==='L'&&s!==wear[1]&&!missing[pi][1].has(s))||sizes.find(s=>s!==wear[1]&&!missing[pi][1].has(s));
- dialog('Try a fitting','<img class="guidephoto" src="./assets/room.jpg" alt="Concept fitting room"><h3>Start at the window</h3><p class="copy">Select Walk in to flip the yellow tag. Step inside and compare the two cuts on the table. Or go directly to Fitting room.</p><h3>Keep the kurta on</h3><p class="copy">'+(available?'Choose '+available+' pants and send the request. ':'Choose a different kurta and send the request. ')+(manual?'Switch to Shop floor to complete the request.':'The demo associate responds in a few seconds.')+' Compare the sizes and keep the better fit.</p><h3>Take over on the shop floor</h3><p class="copy">While a request is open, switch to Shop floor. Pick the piece and mark it delivered, or flag it as missing.</p>'+
- (miss?'<h3>Test a stockout</h3><p class="copy">Choose '+miss[1]+' '+items[miss[0]].toLowerCase()+' to try an unavailable size. See the missed request in the shop team’s restock list.</p>':'')+
- '<h3>At the till</h3><p class="copy">Choose a fit and take it to the till. Try a wrong label and check both sizes before revealing the single set price. You can also keep a fit card instead.</p>'+
- '<h3>Try it on paper</h3><p class="copy">Print the tags, curtain pocket and blank swatch card on one sheet of A4. Use a paper clip to choose a size and tuck the tag into the pocket. Only the top shows.</p>'+
- '<p class="copy">This independent BRICK &amp; BOLD prototype runs both roles on your device. It uses sample stock and sends no orders.</p>'+quick(button('dismiss','Back to demo'),button('print','Print fitting kit','button secondary')));
+ const index=displayedStyle(),look=products[index],original=index===pi?wear:['M','M'];
+ const miss=oneMissing(index,original);
+ const available=['L','M',...sizes].find(s=>s!==original[1]&&!missing[index][1].has(s));
+ const request=available?'Keep the '+original[0]+' kurta and request '+available+' pants.':'Try a different kurta size or keep both pieces.';
+ const service=manual?'Switch to Shop floor to deliver the swap.':'Wait a few seconds or switch to Shop floor to deliver the swap yourself.';
+ const step=(label,desc)=>'<p><strong>'+label+'</strong> '+desc+'</p>';
+ dialog('Try a fitting','<div class="demo-guide">'+
+ step('Start at the window.','Flip the tag, compare the hems and take a set into Room 02.')+
+ step('Try '+look.name+'.',request+' '+service)+
+ (miss?step('See what’s out of stock.','Request the '+miss[1]+' '+items[miss[0]].toLowerCase()+'. Check the restock list on Shop floor.'):'')+
+ step('Check both labels.','Take your fit to the till for one set price. Or save a fit card for later.')+
+ '<div class="pocket"><img src="./assets/pocket.jpg" alt="Only the top of a yellow pants tag shows above the curtain pocket"><div><h3>Try it on paper</h3><p>Print the pocket, tags and blank swatch card on A4. Slide a paper clip to your size and tuck the tag in.</p></div></div></div>'+
+ quick(button('dismiss','Back to demo'),button('print','Print fitting kit','button secondary'))+
+ '<p class="tip">Both roles run on your device. Sample stock only. No orders.</p>');
 }
 function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="choice" data-look="'+j+'" aria-pressed="'+(j===pi)+'"><img src="./assets/'+p.id+'.jpg" alt=""><span><strong>'+p.name+'</strong>'+p.colour+' / '+p.price+'</span>'+(pi===j?icon('tick'):'')+'</button>').join('')+'<p class="copy">A new set starts with size M in both pieces. Save your current fit card first if you’d like to keep it.</p>')}
-function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The room and shop floor illustrations are AI concept images created for this design study.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
+function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The storefront, shop floor and curtain pocket are AI concept images made for this study.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
 modal.addEventListener('close',()=>{dialogSeq++;schedule()});
 modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 $panel.addEventListener('keydown',e=>{

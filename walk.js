@@ -37,18 +37,16 @@ function switchTable(i){
  strip.innerHTML='<div class="labelled"><strong>'+p.name+'</strong><span>'+p.price+'</span></div><p class="copy">'+cutGuide[i]+'</p>';
  $('#other-cut').textContent=i?'Compare the tapered cut':'Compare the wide cut';
  $('#take-in').textContent='Try '+p.name;
- $('#cloth').src='./assets/'+p.id+'-detail.jpg';
- $('#cloth').alt=p.name+' fabric detail in '+p.colour;
- $('#compare-photo').src='./assets/'+p.id+'-fit.jpg';
- $('#compare-photo').alt=p.name+' on the model';
 }
 function showTable(){
  return '<div class="table-photos"><div class="table-scene"><img src="./assets/floor.jpg" alt="Proposed touch table with the lilac tapered salwar beside wide sage checks.">'+
  cutNames.map((name,i)=>'<button class="pick-cut" data-cut="'+i+'" aria-label="Compare the '+name.toLowerCase()+' cut">'+name+'</button>').join('')+
- '</div><div class="samples"><img id="cloth" alt=""><img id="compare-photo" alt=""></div></div>'+
+ '</div><div class="samples" role="group" aria-label="Compare the hems in Surma’s catalogue">'+
+ '<button class="hem-button" data-cut="0" aria-label="Choose the tapered lilac salwar"><img src="./assets/hoops-detail.jpg" alt="The Silver Hoops salwar narrows at the ankle"></button>'+
+ '<button class="hem-button" data-cut="1" aria-label="Choose the wide checked farshi"><img src="./assets/farshi-detail.jpg" alt="The wide Sudoku Farshi trousers fall over the shoes"></button></div></div>'+
  '<div class="welcome">'+small('window','Back to the window')+
  '<h1>How much room do you like?</h1>'+
- '<p class="lead">Tap either pair on the table to see how the fabric falls.</p>'+
+ '<p class="lead">Compare the hems in Surma’s photos. Tap either pair to choose a cut.</p>'+
  '<div id="cut-description" aria-live="polite"></div><button class="link" id="other-cut" data-act="other-cut"></button><button class="button" id="take-in" data-act="take"></button>'+
  '<p class="hint">Each pair comes with its own matching kurta.</p></div>';
 }
@@ -82,7 +80,7 @@ function moodTest(){
 function walkAction(act,data){
  if((data.cut!==undefined||act==='other-cut')&&view==='table'){
   switchTable(act==='other-cut'?1-tableCut:+data.cut);
-  animate($('#cloth'),'photo-show');animate($('#compare-photo'),'photo-show');
+  animate($('#cut-description'),'photo-show');
   return true;
  }
  if(act==='flip'&&view==='window'){
