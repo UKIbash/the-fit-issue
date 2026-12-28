@@ -16,6 +16,8 @@ Choose a pairing and select **Take to the till**, or [open the sample till](http
 
 All views share a single browser session. Switching to Shop floor pauses the automatic response. Reset clears all session state. Fit cards save locally. Their QR codes hold only the URL of the garment.
 
+The size buttons and print templates follow the individual garment selectors on Surma’s product pages. Silver Hoops and Sudoku Farshi list XS through 4XL. Sticky Note lists XS through XXXL. The shop floor uses sample availability to demonstrate missing pieces.
+
 ## Try the fitting pocket on paper
 
 [Print the Silver Hoops kit on one A4 sheet](https://ukibash.github.io/the-fit-issue/room-02.pdf) or choose **Print fitting kit** in the demo guide for the selected style. Print at actual size on opaque card. The 30 mm line lets you check the scale.

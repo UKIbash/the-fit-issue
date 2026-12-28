@@ -4,7 +4,10 @@ const products = [
   {id:'farshi',name:'Sudoku Farshi',colour:'Sage Green',tint:'#b3bd99',fabric:'Woven cotton',price:'₹2,990',path:'sudoku-farshi-sets-in-sage-green',cut:'A straight kurta and wide pants with an elasticated back. Walk a few steps in your shoes to check the hem.',out:[['S'],[]]},
   {id:'note',name:'Sticky Note',colour:'Zesty Green',tint:'#dbc445',fabric:'Cotton and lyocell',price:'₹3,190',path:'sticky-notes-set-in-zesty-green',cut:'The kurta comes up roomy. For a closer fit, try going down one kurta size while keeping your usual pants size.',out:[[],['S']]}
 ];
-const sizes=['XS','S','M','L','XL','XXL','XXXL','4XL'];
+// Follow each style's separate kurta and trouser selectors, not the generic size guide.
+const throughXXXL=['XS','S','M','L','XL','XXL','XXXL'];
+const through4XL=[...throughXXXL,'4XL'];
+const sizesFor=look=>look.id==='note'?throughXXXL:through4XL;
 const items=['Kurta','Pants'];
 const $=s=>document.querySelector(s);
 const icon=n=>'<svg class="icon" aria-hidden="true"><use href="#'+n+'"/></svg>';
@@ -80,7 +83,8 @@ function updateVisual(){
 }
 const radioState=selected=>'role="radio" aria-checked="'+selected+'" tabindex="'+(selected?'0':'-1')+'"';
 function selectRow(i){
- return '<fieldset><legend><span class="between"><span>'+items[i]+'</span><span class="now">In the room &nbsp;<b>'+wear[i]+'</b></span></span></legend><div class="sizes" role="radiogroup" aria-label="'+items[i]+' size">'+
+ const sizes=sizesFor(product);
+ return '<fieldset><legend><span class="between"><span>'+items[i]+'</span><span class="now">In the room &nbsp;<b>'+wear[i]+'</b></span></span></legend><div class="sizes" style="--size-count:'+sizes.length+'" role="radiogroup" aria-label="'+items[i]+' size">'+
  sizes.map(z=>'<button class="size" data-piece="'+i+'" data-size="'+z+'" '+radioState(want[i]===z)+' aria-label="'+items[i]+' '+z+'">'+z+'</button>').join('')+'</div></fieldset>';
 }
 function choosePanel(){
@@ -193,10 +197,11 @@ function request(){
 }
 function printKit(){
  const look=products[displayedStyle()];
+ const sizes=sizesFor(look);
  const flags=items.map(label=>'<section class="paper-tag">'+
   '<div class="tag-head"><i></i><h3>'+label+'</h3><span>Room 02</span></div>'+
   '<div class="tag-style"><strong>'+look.name+'</strong><span>'+look.colour+'</span></div>'+
-  '<div class="tag-track">'+sizes.map(v=>'<b><span>'+v+'</span><i></i></b>').join('')+'</div>'+
+  '<div class="tag-track" style="--size-count:'+sizes.length+'">'+sizes.map(v=>'<b><span>'+v+'</span><i></i></b>').join('')+'</div>'+
   '<div class="clip-key">Slide clip on right edge</div></section>').join('');
  const pocket='<div class="pattern"><section class="pocket-face"><div class="pocket-number">02</div>'+
   '<h3>Need another size?</h3><p>Slide the clip to your size. Tuck the tag all the way in, hole at the top.</p>'+
@@ -249,7 +254,7 @@ function showCard(){
 function showGuide(){
  const index=displayedStyle(),look=products[index],original=index===pi?wear:['M','M'];
  const miss=oneMissing(index,original);
- const available=['L','M',...sizes].find(s=>s!==original[1]&&!missing[index][1].has(s));
+ const available=['L','M',...sizesFor(look)].find(s=>s!==original[1]&&!missing[index][1].has(s));
  const request=available?'Keep the '+original[0]+' kurta and request '+available+' pants.':'Try a different kurta size or keep both pieces.';
  const service=manual?'Switch to Shop floor to deliver the swap.':'Wait a few seconds or switch to Shop floor to deliver the swap yourself.';
  const step=(label,desc)=>'<p><strong>'+label+'</strong> '+desc+'</p>';

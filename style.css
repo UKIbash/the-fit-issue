@@ -50,7 +50,7 @@ h1{font-size:clamp(2.65rem,4.3vw,4.7rem);font-weight:500;line-height:1.02;letter
 .intro{margin-block:1.6rem .6rem;font:400 1.25rem/1.38 var(--type);max-width:34rem}
 fieldset{min-width:0;margin-top:1.45rem}
 legend{width:100%;font:550 1.19rem var(--type);margin-bottom:.6rem}legend .now{font:500 .9rem var(--body);color:var(--mute)}
-.sizes{display:grid;grid-template-columns:repeat(8,1fr);gap:clamp(4px,.52vw,9px)}
+.sizes{display:grid;grid-template-columns:repeat(var(--size-count),1fr);gap:clamp(4px,.52vw,9px)}
 .size{height:clamp(46px,5.75svh,57px);font:500 1.02rem var(--type);border:1px solid #c3bbb2;border-radius:3px;letter-spacing:-.025em}
 .size:hover{border-color:var(--wine);background:#f1e7df}.size[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:white}
 .fitnote{margin:.95rem 0 0;font-size:.92rem;line-height:1.5;color:var(--mute)}
@@ -119,7 +119,7 @@ h1{font-size:clamp(2.2rem,7.7vw,3.3rem)}.eyeline{font-size:.8rem}.productline{ma
   .tag-style{height:14mm;display:grid;align-content:center;justify-items:center;border-top:.2mm solid #645639;line-height:1.2}
   .tag-style strong{font-size:11pt}
   .tag-style span{font-size:9.5pt}
-  .tag-track b{position:relative;display:flex;align-items:center;border-top:.22mm solid #978462;height:10mm;font-size:15pt}
+  .tag-track b{position:relative;display:flex;align-items:center;border-top:.22mm solid #978462;height:calc(80mm / var(--size-count));font-size:15pt}
   .tag-track b span{width:16mm;line-height:1;letter-spacing:-.025em}
   .tag-track b i{margin-left:1mm;border-top:.25mm solid #7e6945;flex:1}
   .clip-key{border-top:.22mm solid #978462;font-size:8.6pt;padding:1.5mm 0 0}
