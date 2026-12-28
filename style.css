@@ -112,23 +112,23 @@ h1{font-size:clamp(2.2rem,7.7vw,3.3rem)}.eyeline{font-size:.8rem}.productline{ma
   .printpair{display:grid;grid-template-columns:45mm 45mm 80mm;gap:5mm;height:126mm}
   .paper-tag{height:126mm;text-align:center;border:.32mm solid var(--ink);background:#fff3d9}
   .paper-tag+.paper-tag{background:#ffe15a}
-  .tag-head{height:24mm;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.25mm}
+  .tag-head{height:22.8mm;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.25mm}
   .tag-head i{width:5.2mm;height:5.2mm;border:.26mm solid;border-radius:50%}
   #paper .tag-head h3{font:600 18pt/1.25 var(--type);letter-spacing:-.025em}
   .tag-head>span{font:600 8.2pt/1 var(--type)}
-  .tag-style{height:14mm;display:grid;align-content:center;justify-items:center;border-top:.2mm solid #645639;line-height:1.2}
+  .tag-style{height:15.2mm;display:grid;align-content:center;justify-items:center;border-top:.9mm solid var(--ink);line-height:1.2}
   .tag-style strong{font-size:11pt}
   .tag-style span{font-size:9.5pt}
   .tag-track b{position:relative;display:flex;align-items:center;border-top:.22mm solid #978462;height:calc(80mm / var(--size-count));font-size:15pt}
   .tag-track b span{width:16mm;line-height:1;letter-spacing:-.025em}
   .tag-track b i{margin-left:1mm;border-top:.25mm solid #7e6945;flex:1}
-  .clip-key{border-top:.22mm solid #978462;font-size:8.6pt;padding:1.5mm 0 0}
+  .clip-key{border-top:.22mm solid #978462;font-size:8.4pt;padding:1.5mm 0 0}
   .pattern{position:relative;text-align:center}
   .pocket-face{position:relative;width:60mm;height:102mm;margin:0 auto;padding:2.8mm 5mm;border-top:.32mm solid var(--ink);background:#e5dafa}
-  .pocket-number{font:600 58pt/1.28 var(--type);letter-spacing:-.07em;padding-right:1.3mm}
-  #paper .pocket-face h3{font-size:15pt;line-height:1.02;color:var(--wine);margin:3mm auto 2.6mm}
-  #paper .pocket-face p{font-size:11pt;line-height:1.26;margin:0 auto 2.6mm}
-  .pocket-logo{position:absolute;bottom:5mm;left:18mm;width:24mm}
+  .pocket-number{font:600 88pt/1.22 var(--type);letter-spacing:-.07em;padding-right:1.5mm}
+  #paper .pocket-face h3{font-size:17pt;line-height:1.14;color:var(--wine);margin:5mm auto 2.6mm}
+  #paper .pocket-face p{font-size:12pt;line-height:1.28;margin:0 auto;width:45mm}
+  .pocket-logo{position:absolute;bottom:7mm;left:18mm;width:24mm}
   .tab{position:absolute;display:flex;align-items:center;justify-content:center;border:.53mm solid var(--ink);font:500 8.5pt var(--type);color:#453c38}
   .left-tab,.right-tab{width:10mm;height:102mm;writing-mode:vertical-rl;top:0}
   .left-tab{left:0;transform:rotate(180deg);border-left-style:dashed}

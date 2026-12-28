@@ -232,16 +232,16 @@ function printKit(){
   '<div class="tag-head"><i></i><h3>'+label+'</h3><span>Room 02</span></div>'+
   '<div class="tag-style"><strong>'+look.name+'</strong><span>'+look.colour+'</span></div>'+
   '<div class="tag-track" style="--size-count:'+sizes.length+'">'+sizes.map(v=>'<b><span>'+v+'</span><i></i></b>').join('')+'</div>'+
-  '<div class="clip-key">Slide clip on right edge</div></section>').join('');
+  '<div class="clip-key">Clip the edge or circle a size.</div></section>').join('');
  const pocket='<div class="pattern"><section class="pocket-face"><div class="pocket-number">02</div>'+
-  '<h3>Need another size?</h3><p>Slide the clip to your size. Tuck the tag all the way in, hole at the top.</p>'+
-  '<p>We’ll knock when your swap is here.</p><img class="pocket-logo" alt="Surma" src="./assets/surma.svg"></section>'+
+  '<h3>Please knock.</h3><p>I’ll let you know when I’m ready.</p>'+
+  '<img class="pocket-logo" alt="Surma" src="./assets/surma.svg"></section>'+
   '<div class="tab left-tab">Fold back</div><div class="tab right-tab">Fold back</div><div class="tab bottom-tab">Fold back</div>'+
   '<div class="check-ruler"><span></span>30 mm at actual size</div></div>';
  const steps='<div class="kit-steps">'+
-  '<section><h3>01 &nbsp; Make the pocket</h3><p>Tape the three tabs to a board at the curtain edge. Leave the top open and within reach of the seat.</p></section>'+
-  '<section><h3>02 &nbsp; Ask for a swap</h3><p>Use one 25 mm paper clip per tag. Try '+(look.id==='blue'?'M on the kurta':'L on the pants')+'. Slip that tag into the pocket. The size stays hidden.</p></section>'+
-  '<section><h3>03 &nbsp; Bring one piece</h3><p>Check the pocket on each pass. Take the tag, find the piece, knock and wait for her cue. Return the tag too.</p></section></div>';
+  '<section><h3>01 &nbsp; Test the reach</h3><p>Tape the tabs to a board where two curtains overlap. Face the pocket out. Leave the top open. Can you reach it seated inside?</p></section>'+
+  '<section><h3>02 &nbsp; Hide the size</h3><p>Use a 25 mm paper clip to mark '+(look.id==='blue'?'M on the kurta':'L on the pants')+'. Slip the tag in to the dark line. Check from outside that the size is hidden.</p></section>'+
+  '<section><h3>03 &nbsp; Bring the swap</h3><p>On each pass, collect every tag. Say “I’ve got your tag.” Check style, colour and size in private. Return each tag with its piece.</p></section></div>';
  const card='<div class="paper-card"><section class="take-home"><div><img class="brand" alt="Surma" src="./assets/surma.svg"><strong>My fit</strong></div>'+
   '<h3>'+look.name+'</h3><p>'+look.colour+' / '+look.fabric+'</p>'+
   '<div class="sizes-in-ink">Kurta <span></span> Pants <span></span></div></section>'+
@@ -313,7 +313,7 @@ function showGuide(){
  step('Try '+look.name+'.',request+' '+service)+
  (miss?step('See what’s out of stock.','Request the '+miss[1]+' '+items[miss[0]].toLowerCase()+'. Check the restock list on Shop floor.'):'')+
  step('Check both labels.','Take your fit to the till for one set price. Or save a fit card for later.')+
- '<div class="pocket"><img src="./assets/pocket.jpg" alt="Only the top of a yellow pants tag shows above the curtain pocket"><div><h3>Try it on paper</h3><p>Print the pocket, tags and blank swatch card on A4. Slide a paper clip to your size and tuck the tag in.</p></div></div></div>'+
+ '<div class="pocket"><img src="./assets/pocket.jpg" alt="Only the top of a yellow pants tag shows above the curtain pocket"><div><h3>Try it on paper</h3><p>Print the A4 kit. Clip your size and slip the tag in to the dark line. Can someone outside see your size?</p></div></div></div>'+
  quick(button('dismiss','Back to demo'),button('print','Print fitting kit','button secondary'))+
  '<p class="tip">Both roles run on your device. Sample stock only. No orders.</p>');
 }

@@ -28,9 +28,11 @@ The size buttons and print templates follow the individual garment selectors on 
 
 [Print the Silver Hoops kit on one A4 sheet](https://ukibash.github.io/the-fit-issue/room-02.pdf) or choose **Print fitting kit** in the demo guide for the selected style. Print at actual size on opaque card. The 30 mm line lets you check the scale.
 
-Cut out the two tags, pocket and swatch card. Fold the pocket tabs back and tape them to a backing board. Leave the top open. Slide a 25 mm paper clip onto the L line of the pants tag. Slip it into the pocket with the hole up. The garment name and room number should show while the clip and size stay below the opening.
+Cut out the two tags, pocket and swatch card. Fold the three pocket tabs back and tape them to a backing board. Leave the top open. Slide a 25 mm paper clip onto the right edge of the L row on the pants tag. For a single-use tag you can circle the letter instead. Slip the tag into the pocket with the hole up until the dark line meets the edge.
 
-For a shop trial, put the pocket at the curtain overlap within reach of the bench. An associate checks it on each pass and returns the tag with the swap. The take-home card folds in half and leaves both sizes blank until the shopper asks for them.
+Try this with two people and two overlapping pieces of opaque fabric before sewing anything. Put the pocket on the outer layer by the overlap, facing the fitting bay. One person sits behind the inner layer and reaches between the two to tuck in the tag. The other checks from straight ahead and both sides. Can they see the garment and room number without seeing the size or into the room? Test the top and bottom size rows and check that the clip stays put. Move the pocket or adjust the overlap if either person has to pull a curtain open. These are proposed tests.
+
+For a shop trial, hang the two tags on the matching hanger. A shopper can ask for help directly or skip the check-in. The associate collects all tags on each pass, acknowledges the request quietly and checks the style, colour and size in private. Keep each room’s tags together. Knock and wait for permission. Return the tag with its piece and reset the clips between fittings. The take-home card folds in half and leaves both sizes blank until the shopper asks for them.
 
 ## Run locally
 
