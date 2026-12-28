@@ -52,7 +52,15 @@ For a paper test, close the card and check that neither size shows. Open it and 
 
 [Open the A4 trial sheet](https://ukibash.github.io/the-fit-issue/window-test.pdf). Print one copy or use a PDF reader that saves form entries. The sheet is blank and the calculations are manual.
 
-Keep Silver Hoops, its price and the service inside the shop the same. For four Tuesdays and four Saturdays, follow the two window displays on the sheet. One observer can count approaches and entries in two short sessions while the fitting associate stays with the rooms. At closing, add the full day's fitting and till totals. Compare Tuesdays with Tuesdays and Saturdays with Saturdays. The short street counts measure entry rate. The sales measure is the number of receipts containing a set per trading day.
+Keep Silver Hoops, its price and the service inside the shop the same. For four Tuesdays and four Saturdays, follow the two window displays on the sheet. One observer counts approaches and entries for 20 minutes at noon and again at 5 pm. Use only those same intervals to calculate the street entry rate.
+
+For the full trading day, the fitting associate and cashier keep three tallies.
+
+1. **Tried** counts one visit to try on a set, even if the shopper tries several cuts or requests a size change.
+2. **Bought** counts visits that end in a purchase of a set she tried. Remove the size clips, turn one pair of tags face to face and clip them together. Carry just that pair to the till with the chosen set. Tally it once after payment. Return unpaid pairs without counting them. Staff handle the tags throughout.
+3. **Bills** counts every receipt that includes a set. A purchase without a fitting adds one bill. Two friends who each buy a set they tried and pay together add two to Bought and one to Bills.
+
+At closing, record totals without names or sizes. Pool the two days in each row before calculating rates. Compare Tuesdays with Tuesdays and Saturdays with Saturdays. If a count is missing, a clip is lost or the numbers disagree, repeat on a matching day. A missing size remains part of the trial. This is an early test of the two window tags together, with no measured results yet.
 
 ## Run locally
 
