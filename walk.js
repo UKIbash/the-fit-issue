@@ -55,6 +55,9 @@ function showTable(){
 function presentStore(options){
  const browsing=walks();
  $('#stage').hidden=browsing;
+ const cardTool=$('.tools [data-act="card"]');
+ cardTool.hidden=browsing;
+ $('#hero').fetchPriority=browsing?'low':'high';
  const walk=$('#walk');
  walk.hidden=!browsing;
  if(!browsing){walk.replaceChildren();return false}

@@ -22,6 +22,7 @@ let product,pi,view,stage,wear,want,pic,manual,waitStarted,missed,missing,schedu
 let dialogSeq=0;
 function start(index=0,reset=false){
  clearTimeout(scheduled);
+ till=null;
  if(reset){
     missed=new Map();missing=products.map(p=>p.out.map(s=>new Set(s)));manual=false;
     requestCount=0;served=0;tagSize='M';tableCut=0;
@@ -93,10 +94,10 @@ function customer(){
  slip(line('Original',pair()),line('Trying now',pair(want)))+
  quick(button('accept','Keep '+summary(chosen)),button('reject','Stay with original','button secondary'))+quiet(small('choose','Try another size'));
  }
- return '<span class="eyeline">Your fit / '+product.name+'</span><h2>That’s your pair</h2><p class="copy">Both pieces make one set. Keep the fit card on your phone or take a paper swatch home to compare the colour.</p>'+
+ return '<span class="eyeline">Your fit / '+product.name+'</span><h2>That’s your pair</h2><p class="copy">Ready to wrap it up? Check both labels at the demo till. If you’d like more time, take a fit card home.</p>'+
  slip(line('Kurta',wear[0]),line('Pants',wear[1]),line('One set',product.price))+
- quick(button('card',icon('wallet')+'My fit card'),button('choose','Adjust fit','button secondary'))+
- quiet(small('looks','Try another set'),small('print','Print fitting kit'));
+ quick(button('till','Take to the till'),button('card',icon('wallet')+'My fit card','button secondary'))+
+ quiet(small('choose','Adjust fit'),small('looks','Try another set'),small('print','Print fitting kit'));
 }
 function staffPanel(){
  let html='';
@@ -107,7 +108,7 @@ function staffPanel(){
  }else if(stage==='review'){
    html='<span class="eyeline">Room 02</span><h2>Delivered</h2><p class="copy">Give her time to try the new fit. Collect the piece she decides against.</p>'+slip(line('Delivered',summary(chosen)),line('Wait time',duration(elapsed)))+quick(button('shopper','Compare sizes in the room'));
  }else if(stage==='done'){
-   html='<span class="eyeline">Room 02 / Ready to wrap</span><h2>One set, two scans</h2><p class="copy">Check the style and colour on both labels. Scan each size separately and charge for one set if she buys.</p>'+slip(line(product.name,product.colour),line('Sizes',pair()),line('Set total',product.price))+quick(button('card','View fit card'),button('clear','Clear room','button secondary'));
+   html='<span class="eyeline">Room 02 / Ready to wrap</span><h2>One set, two scans</h2><p class="copy">Check the style and colour on both labels. Scan each size separately and charge for one set if she buys.</p>'+slip(line(product.name,product.colour),line('Sizes',pair()),line('Set total',product.price))+quick(button('till','Check both labels'),button('clear','Clear room','button secondary'))+quiet(small('card','View fit card'));
  }else if(stage==='out'){
    html='<span class="eyeline">Room 02 / Missing stock</span><h2>Check another option</h2><p class="copy">Offer to check the product page together. The missing sizes are in the restock list below.</p>'+quick(button('shopper','Return to fitting room'));
  }else{
@@ -144,10 +145,10 @@ function request(){
  }else{waitStarted=Date.now();stage='asked';schedule()}
 }
 function printKit(){
- const flags=items.map((label,i)=>'<div class="paper-tag"><i></i><h3>'+label+'</h3><p>'+product.name+' / '+product.colour+'</p>'+sizes.map(v=>'<b>'+v+'</b>').join('')+'</div>').join('');
+ const flags=items.map((label,i)=>'<div class="paper-tag"><i></i><h3>'+label+'</h3><p>Room 02<br>'+product.name+'<br>'+product.colour+'</p>'+sizes.map(v=>'<b>'+v+'</b>').join('')+'</div>').join('');
  $('#paper').innerHTML='<div class="print-head"><img alt="Surma" src="./assets/surma.svg"><strong>The fitting kit</strong></div>'+
  '<p>Print at actual size on A4. Cut out both tags and the card. Add a sliding paper clip to each tag. Hang the tags separately on two hooks inside the curtain.</p>'+
- '<div class="printpair">'+flags+'<div class="instructions"><h3>In the room</h3><p>Slide each clip to a size. Pass out the tag for the piece you want to change.</p><p>Keep the other piece on while the associate brings your swap.</p><h3>At the till</h3><p>Attach a matching offcut to the card below. Write in both sizes if the shopper wishes.</p><p>The QR code opens the product page. It contains no sizes.</p></div></div>'+
+ '<div class="printpair">'+flags+'<div class="instructions"><h3>In the room</h3><p>Slide the clip to the size you want. Hand over just that tag, face down.</p><p>Keep the other piece on while the associate brings your swap.</p><h3>At the till</h3><p>Attach a matching offcut to the card. Ask before writing down both sizes.</p><p>The QR code opens the product page. It contains no sizes.</p></div></div>'+
  '<p>Take this card home to match the fabric against something you already own.</p><div class="paper-card"><section><img class="brand" alt="Surma" src="./assets/surma.svg"><h3>'+product.name+'</h3><p>'+product.colour+'</p><p>Kurta &nbsp; '+(stage==='done'?wear[0]:'_______')+'</p><p>Pants &nbsp; '+(stage==='done'?wear[1]:'_______')+'</p></section><div class="patch">Stitch a swatch here</div><aside><img alt="Product QR" src="./assets/'+product.id+'-qr.png">Find this set on surma.in</aside></div>';
 }
 const imageReady=async url=>{const im=new Image();im.src=url;await im.decode();return im};
@@ -178,7 +179,7 @@ function showGuide(){
  const available=sizes.find(s=>s==='L'&&s!==wear[1]&&!missing[pi][1].has(s))||sizes.find(s=>s!==wear[1]&&!missing[pi][1].has(s));
  dialog('Try a fitting','<img class="guidephoto" src="./assets/room.jpg" alt="Concept fitting room"><h3>Start at the window</h3><p class="copy">Select Walk in to flip the yellow tag. Step inside and compare the two cuts on the table. Or go directly to Fitting room.</p><h3>Keep the kurta on</h3><p class="copy">'+(available?'Choose '+available+' pants and send the request. ':'Choose a different kurta and send the request. ')+(manual?'Switch to Shop floor to complete the request.':'The demo associate responds in a few seconds.')+' Compare the sizes and keep the better fit.</p><h3>Take over on the shop floor</h3><p class="copy">While a request is open, switch to Shop floor. Pick the piece and mark it delivered, or flag it as missing.</p>'+
  (miss?'<h3>Test a stockout</h3><p class="copy">Choose '+miss[1]+' '+items[miss[0]].toLowerCase()+' to try an unavailable size. See the missed request in the shop team’s restock list.</p>':'')+
- '<p class="copy">This independent BRICK &amp; BOLD prototype runs both roles on your device. It uses sample stock and sends no orders.</p>'+quick(button('dismiss','Back to demo')));
+ '<h3>At the till</h3><p class="copy">Choose a fit and take it to the till. Try a wrong label and check both sizes before revealing the single set price. You can also keep a fit card instead.</p><p class="copy">This independent BRICK &amp; BOLD prototype runs both roles on your device. It uses sample stock and sends no orders.</p>'+quick(button('dismiss','Back to demo')));
 }
 function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="choice" data-look="'+j+'" aria-pressed="'+(j===pi)+'"><img src="./assets/'+p.id+'.jpg" alt=""><span><strong>'+p.name+'</strong>'+p.colour+' / '+p.price+'</span>'+(pi===j?icon('tick'):'')+'</button>').join('')+'<p class="copy">A new set starts with size M in both pieces. Save your current fit card first if you’d like to keep it.</p>')}
 function showCredits(){dialog('About the concept','<div class="credits"><p class="copy">The Fit Issue is an independent proposal for BRICK &amp; BOLD. This demo uses sample inventory and does not send orders to Surma.</p><h3>Product photography and styling</h3>'+products.map(p=>external(source(p),'Surma, '+p.name+' in '+p.colour)).join('')+external('https://surma.in/','Surma wordmark and online store')+'<p class="copy">Prices reflect the catalogue on 28 December 2026. Check the official store for current sizes and availability.</p><h3>Store concepts</h3><p class="copy">The room and shop floor illustrations are AI concept images created for this design study.</p><h3>Typefaces</h3>'+external('./assets/outfit-OFL.txt','Outfit licence')+external('./assets/montserrat-OFL.txt','Montserrat licence')+'</div>')}
@@ -187,6 +188,7 @@ modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  const a=b.dataset.act,d=b.dataset;
+ if(tillAction(b))return;
  if(walkAction(a,d))return;
  if(d.photo!==undefined){pic=+d.photo;updateVisual();$('[data-photo="'+pic+'"]').focus({preventScroll:true});return}
  if(d.piece!==undefined&&stage==='choose'){
@@ -209,7 +211,7 @@ document.addEventListener('click',async e=>{
    const name='fit-card-'+product.id+'.png';$('#cardart').toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000)},'image/png');return;
  }
  case 'staff':case 'shopper':view=a;schedule();break;
- case 'reset':start(0,true);if(location.hash==='#window')view='window';break;
+ case 'reset':start(0,true);if(['#window','#table'].includes(location.hash))view=location.hash.slice(1);break;
  case 'clear':start(pi);break;
  case 'mode':manual=!manual;schedule();break;
  case 'ask':if(stage!=='choose')return;request();break;
@@ -228,6 +230,21 @@ document.addEventListener('click',async e=>{
  draw({toTop:true});
 });
 window.addEventListener('beforeprint',printKit);
+function previewReceipt(){
+ if(stage!=='done'){
+   start(0);
+   wear=['M','L'];want=[...wear];stage='done';
+ }
+ view='staff';draw({toTop:true});openTill();
+}
 start(0,true);
 if(location.hash==='#window'||location.hash==='#table')view=location.hash.slice(1);
-draw();setInterval(tick,500);
+window.addEventListener('hashchange',()=>{
+ const next=location.hash.slice(1);
+ if(modal.open)return;
+ if(next==='window'||next==='table')walkAction(next,{});
+ else if(next==='till'&&!pending()&&stage!=='review')previewReceipt();
+ else if(!next){view='shopper';schedule();draw({toTop:true})}
+});
+if(location.hash==='#till')previewReceipt();else draw();
+setInterval(tick,500);

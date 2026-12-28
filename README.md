@@ -8,6 +8,8 @@ An independent fitting room concept for the BRICK & BOLD design competition. Thi
 
 [Start in Room 02](https://ukibash.github.io/the-fit-issue/) to go directly to Silver Hoops. Request L pants to keep the M kurta on. Wait for the demonstration associate or switch to Shop floor and handle the request yourself. Try XL pants to see a missing size. Change sets for two other silhouettes, or save a fit card after the fitting.
 
+Choose a pairing and select **Take to the till**, or [open the sample till](https://ukibash.github.io/the-fit-issue/#till) directly. Tap a label twice or try a wrong size. Only two matching pieces unlock a sample receipt for one set. The label checks are simulated. No camera, payment details or contact information are needed.
+
 All views share a single browser session. Switching to Shop floor pauses the automatic response. Reset clears all session state. Fit cards save locally. Their QR codes hold only the URL of the garment. Print the A4 fitting kit to try a version with a paper clip on each tag.
 
 ## Run locally
