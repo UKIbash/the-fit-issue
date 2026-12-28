@@ -157,7 +157,9 @@ h1{font-size:clamp(2.2rem,7.7vw,3.3rem)}.eyeline{font-size:.8rem}.productline{ma
   #paper .take-home .home-how{font-size:9.5pt;color:var(--wine);margin-top:3mm;line-height:1.18}
   .sizes-in-ink{gap:2.2mm;margin-top:4mm;font-size:11.2pt;font-weight:500}
   .sizes-in-ink span{flex:1;height:6mm;border-bottom:.25mm solid}
-  .colour-home{border-left:.32mm dashed;display:flex;align-items:center;justify-content:space-evenly;text-align:center;font-size:9.5pt}
+  .colour-home{position:relative;border-left:.32mm dashed;display:flex;align-items:center;justify-content:space-evenly;text-align:center;font-size:9.5pt;padding-top:8.3mm}
+  .wear-with{position:absolute;top:2.5mm;left:5.6mm;right:5.6mm;display:flex;align-items:end;gap:2.3mm;font:500 10.5pt/1.2 var(--type)}
+  .wear-with span{height:6mm;flex:1;border-bottom:.25mm solid}
   .patch,.colour-home img{width:33mm;height:33mm;margin-bottom:1.6mm}
   .colour-home a{color:var(--ink);font-weight:600;text-decoration-thickness:.2mm;text-underline-offset:.7mm}
   .patch{display:grid;place-items:center;text-align:center;padding:4mm;border:.4mm dotted #574238;font-size:10pt;color:#42392f}

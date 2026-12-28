@@ -248,7 +248,8 @@ function printKit(){
   '<h3>'+look.name+'</h3><p>'+look.colour+' / '+look.fabric+'</p>'+
   '<div class="sizes-in-ink">Kurta <span></span> Pants <span></span></div>'+
   '<p class="home-how">On surma.in, tap “Want Different Sizes”.</p></section>'+
-  '<section class="colour-home"><div class="swatch-half"><div class="patch">Attach fabric here</div><strong>Match at home</strong></div>'+
+  '<section class="colour-home"><div class="wear-with">I’ll wear it with <span></span></div>'+
+  '<div class="swatch-half"><div class="patch">Attach fabric here</div><strong>Match at home</strong></div>'+
   '<a href="'+source(look)+'" target="_blank" rel="noopener noreferrer"><img alt="Product QR" src="./assets/'+look.id+'-qr.png">Open this set</a></section></div>';
  $('#paper').innerHTML='<header class="print-head"><img alt="Surma" src="./assets/surma.svg"><h2>The fitting pocket</h2><strong>Room 02 &nbsp; / &nbsp; A4</strong></header>'+
   '<div class="cut-line"><span>Print at 100% on opaque card.</span><span>Cut on solid outlines.</span><span>Fold on dashed lines.</span></div>'+

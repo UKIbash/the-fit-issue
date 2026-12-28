@@ -8,14 +8,14 @@ let stopIndex=0;
 const stops=[
  ['The window','The pants tag flips from M to L. The kurta stays M. Silver Hoops still costs ₹2,990.',
   'If the last L sells','Check the drawers. Change the display to a pair the shop can still offer.'],
- ['The fabric table','She lifts two hems. The lilac salwar tapers at the ankle. The checked farshi falls wide.',
+ ['The fabric table','She lifts both hems. The lilac salwar tapers at the ankle. The wide farshi has checks woven into the cloth.',
   'If she wants to browse alone','Point out the fitting rooms and step back. Leave both cuts in reach and both prices in view.'],
  ['Room 02','The pants pinch when she sits. She clips L on the yellow tag and slips it into the pocket where the curtains overlap.',
   'If both rooms need help','Check both pockets. Keep each room’s tags together. Tell each shopper when you’ll return without saying her size aloud.'],
  ['The size drawers','The associate finds the lilac L pants, knocks and waits for a reply. The shopper keeps the kurta on.',
   'If the drawer is empty','Return the tag. Ask before offering a different cut. Note the missing size for restocking.'],
  ['The till','The M kurta and L pants go on one receipt. Two labels, one charge of ₹2,990.',
-  'If she wants to think it over','Offer a swatch to match with her dupatta at home. Add her sizes only if she asks.']
+  'If she wants to think it over','Offer a swatch card. She writes “I’ll wear it with Mum’s indigo dupatta.” Add sizes only if she asks.']
 ];
 function showPlan(){
  return '<div class="plan-art" role="group" aria-label="Select a stop in the store">'+
@@ -40,7 +40,7 @@ function setStop(i){
 const cutNames=['Tapered','Wide'];
 const cutGuide=[
   'The lilac salwar narrows at the ankle. Slip your phone into a pocket and sit down. Does the waist still feel right?',
-  'The checked farshi falls in wide folds. Walk a few steps in your own shoes. Where does the hem fall?'
+  'Turn up the hem. The checks are woven into the cloth. Try the wide farshi with your shoes and see where it falls.'
 ];
 const trialNotes=[
   ['Sit with your phone in a pocket.','A waistband that feels fine in the mirror can pinch on the ride home. Try sitting on the bench before you decide.'],
@@ -99,7 +99,7 @@ function showTable(){
  '<button class="hem-button" data-cut="0" aria-label="Choose the tapered lilac salwar"><img src="./assets/hoops-detail.jpg" alt="The Silver Hoops salwar narrows at the ankle"></button>'+
  '<button class="hem-button" data-cut="1" aria-label="Choose the wide checked farshi"><img src="./assets/farshi-detail.jpg" alt="The wide Sudoku Farshi trousers fall over the shoes"></button></div></div>'+
  '<div class="welcome">'+small('window','Back to the window')+
- '<h1>How much room do you like?</h1>'+
+ '<h1>Which shoes would you wear with these?</h1>'+
  '<p class="lead">Compare the hems in Surma’s photos. Tap either pair to choose a cut.</p>'+
  '<div id="cut-description" aria-live="polite"></div><button class="link" id="other-cut" data-act="other-cut"></button><button class="button" id="take-in" data-act="take"></button>'+
  '<p class="hint">Each pair comes with its own matching kurta.</p></div>';

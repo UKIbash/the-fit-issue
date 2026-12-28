@@ -27,7 +27,7 @@ function openTill(){
 function renderTill(previous){
  const both=till.checked.size===2;
  const receipt=$('#register');
- const description=both?'Both labels match. The two pieces count as one set.':'Tap each label to simulate a scan. Check the style, colour and size.';
+ const description=both?'Both labels match. Pack the pieces she tried. If she switches colour, offer another fitting.':'Tap each label to simulate a scan. Check the style, colour and size.';
  const scanButtons=items.map((label,i)=>{
    const checked=till.checked.has(i);
    return '<button class="scan" data-scan="'+i+'" aria-pressed="'+checked+'">'+
