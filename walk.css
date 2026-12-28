@@ -469,3 +469,117 @@
     #walk.street .hint{margin-top:.52rem;font-size:.82rem}
   }
 }
+
+/* Keep the controls clear of cutouts and the gesture area in either orientation. */
+@media screen {
+  :root{
+    --safe-t:env(safe-area-inset-top,0px);
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-l:env(safe-area-inset-left,0px);
+    --safe-r:env(safe-area-inset-right,0px);
+    --visible-h:calc(100svh - var(--safe-t) - var(--safe-b));
+    scroll-padding-block:var(--safe-t) var(--safe-b)
+  }
+  body{padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)}
+  #modal[open]{
+    inset:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+    max-width:min(94vw,calc(100vw - var(--safe-l) - var(--safe-r) - 16px));
+    max-height:min(94svh,calc(var(--visible-h) - 16px))
+  }
+  #stage .visual{scroll-margin-top:var(--safe-t)}
+}
+/* On smaller phones keep the photograph, both size choices and the request together. */
+@media screen and (max-width:500px) and (max-height:875px){
+  body:has(#stage:not([hidden])) .bar .logo{margin-block:6px}
+  #stage:has(.productline) .visual{height:clamp(164px,min(27svh,var(--visible-h) - 480px),245px)}
+  #stage #panel:has(.productline){padding-block-start:.75rem}
+  #panel .productline{margin:.4rem 0 .22rem}
+  #panel .intro{margin:.67rem 0 0;font-size:1.05rem;line-height:1.32}
+  #panel fieldset{margin-top:.75rem}
+  #panel legend{margin-bottom:.32rem}
+  #panel:has(.productline) .fitnote{font:400 .95rem/1.32 var(--type);margin-top:.6rem}
+  #panel:has(.productline) .quick{margin-top:.75rem}
+}
+@media screen and (max-width:500px) and (max-height:733px){
+  #stage:has(.productline) .visual{height:clamp(164px,calc(var(--visible-h) - 484px),196px)}
+  #stage:has(.productline) #tags{transform:scale(.56)}
+  #stage #panel:has(.productline){padding-top:.57rem}
+  #panel .productline h1{font-size:1.95rem}
+  #panel .intro{margin-top:.45rem;font-size:1rem}
+  #panel fieldset{margin-top:.62rem}
+  #panel legend{margin-bottom:.25rem}
+  #panel:has(.productline) .quick{margin-top:.58rem}
+  #panel:has(.productline) .button{min-height:48px;padding-block:.57rem}
+}
+@media screen and (max-width:355px){
+  @container fitting (min-width:17.7em){
+    #panel .sizes{grid-template-columns:repeat(var(--size-count),minmax(0,1fr));gap:3px}
+    #panel .size{letter-spacing:-.04em;font-size:.79rem}
+  }
+}
+/* A landscape phone has space for the garment and selectors side by side. */
+@media screen and (max-height:540px) and (orientation:landscape){
+  @container page (min-width:34em){
+    body:has(#stage:not([hidden])) .bar{display:grid;grid-template-columns:1fr auto 1fr;width:calc(100% - 28px);min-height:48px;height:auto}
+    body:has(#stage:not([hidden])) .bar .logo{margin:0;width:min(98px,100%)}
+    body:has(#stage:not([hidden])) .bar nav{grid-column:2;grid-row:1;gap:2.2vw;width:auto;padding-inline:8px}
+    body:has(#stage:not([hidden])) .bar nav button{font-size:.96rem;min-height:46px}
+    body:has(#stage:not([hidden])) .bar nav .icon,body:has(#stage:not([hidden])) .tools span{display:none}
+    body:has(#stage:not([hidden])) .tools{justify-self:end;gap:.3rem}
+    body:has(#stage:not([hidden])) .tools button{width:44px;height:44px;justify-content:center}
+    #stage{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(325px,58%);align-items:start;gap:2.5vw;padding:10px 2vw 1rem}
+    #stage .visual{position:sticky;top:calc(8px + var(--safe-t));height:max(242px,calc(var(--visible-h) - 70px));min-height:0;align-self:start}
+    #stage .portrait{object-position:50% 20%}
+    #stage .portrait.hem{object-position:50% 81%}
+    #stage .location{top:12px;left:10px;font-size:.8rem;padding:.42rem .6rem}
+    #stage #tags{width:150px;transform:scale(.61)}
+    #stage #photos{left:12px;bottom:12px;gap:6px}
+    #stage #photos button{width:34px}
+    #stage .enlarge{padding:10px}
+    #stage #panel{padding:0;margin:0 auto}
+    #panel .productline{margin:.25rem 0 .1rem}
+    #panel .productline h1{font-size:2rem}
+    #panel .price{font-size:1.08rem}
+    #panel .details{font-size:.86rem}
+    #panel .intro{font-size:1rem;margin:.36rem 0 0}
+    #panel .eyeline{font-size:.82rem}
+    #panel fieldset{margin-top:.48rem}
+    #panel legend{margin-bottom:.23rem;font-size:1.03rem}
+    #panel legend .now{font-size:.82rem}
+    #panel .sizes{gap:4px}
+    #panel .size{font-size:.91rem;height:43px}
+    #panel:has(.productline) .fitnote{font:400 .95rem/1.27 var(--type);margin-top:.45rem}
+    #panel:has(.productline) .quick{margin-top:.56rem}
+    #panel:has(.productline) .button{min-height:46px;padding-block:.54rem}
+  }
+}
+@media screen and (max-width:500px) and (max-height:625px),
+       screen and (max-width:355px) and (max-height:730px){
+  #stage:has(.productline) .visual{height:151px}
+}
+/* Place the explanation immediately after the request on the shortest screens. */
+@media screen and (max-width:500px) and (max-height:625px),
+       screen and (max-width:355px) and (max-height:730px),
+       screen and (orientation:landscape) and (max-height:425px){
+  #panel:has(.productline){display:flex;flex-direction:column;align-items:stretch}
+  #panel:has(.productline) .intro{order:2;margin:0;font:400 .95rem/1.32 var(--type);color:var(--mute)}
+  #panel:has(.productline) .fitnote{order:1}
+  #panel:has(.productline) .quiet{order:3}
+}
+@media screen and (orientation:landscape) and (max-height:380px){
+  @container page (min-width:34em){
+    body:has(#stage:not([hidden])) .bar{min-height:44px}
+    body:has(#stage:not([hidden])) .bar nav button{min-height:44px}
+    body:has(#stage:not([hidden])) .bar .tools{padding:0}
+    #stage{padding-top:7px}
+    #panel .productline h1{font-size:1.8rem}
+    #panel .productline{margin-top:.14rem}
+    #panel fieldset{margin-top:.39rem}
+    #panel .size{height:41px}
+    #panel:has(.productline) .quick{margin-top:.45rem}
+  }
+}
+@media screen and (orientation:landscape) and (max-height:346px){
+  #panel:has(.productline) .details{order:1;margin-top:.5rem}
+  #panel:has(.productline) .fitnote{order:1;margin-top:.3rem}
+}
