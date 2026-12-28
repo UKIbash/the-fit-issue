@@ -1,6 +1,6 @@
 'use strict';
 // Storefront and fabric table share the fitting room's single, anonymous visit.
-let tagSize='M', tableCut=0;
+let tagSize='M', tableCut=0, windowPick=false;
 const walks=()=>view==='window'||view==='table';
 const cutNames=['Tapered','Wide'];
 const cutGuide=[
@@ -12,15 +12,27 @@ const trialNotes=[
   ['Take a few steps in your flats.','The wide folds are meant to skim the floor. Check the hem as you walk, then sit to feel the elasticated back.'],
   ['Reach for the top shelf.','Try the sleeves folded up, then reach forward. For a closer fit, try one size down in the kurta and keep your usual pants.']
 ];
+// The physical panel has two faces. A missing piece retires its example pairing.
+function windowSizes(){
+ if(missing[0][0].has('M'))return [];
+ return ['M','L','S','XS','XL','XXL','XXXL','4XL'].filter(size=>!missing[0][1].has(size)).slice(0,2);
+}
 function updateWindow(){
- const changed=tagSize==='L', $sign=$('#flip-letter');
- $sign.textContent=tagSize;
- $('#window-result').textContent=changed?'M kurta, L pants. The set costs the same.':'Both pieces are M. Try changing just the pants.';
- $('#turn-tag').setAttribute('aria-label','Pants '+tagSize+'. Flip to '+(changed?'M':'L'));
- $('#turn-key').textContent=changed?'Flip back to M':'Flip the tag to L';
+ const faces=windowSizes(), sign=$('#flip-letter'), tag=$('#turn-tag'), key=$('#turn-key');
+ if(!faces.includes(tagSize))tagSize=faces[0]||'M';
+ const next=faces.find(s=>s!==tagSize);
+ sign.textContent=tagSize;
+ sign.dataset.chars=tagSize.length;
+ tag.disabled=key.hidden=!next;
+ tag.setAttribute('aria-label','Pants '+tagSize+(next?'. Flip to '+next:''));
+ key.textContent=!next?'':next==='M'?'Flip back to M':'Flip the tag to '+next;
+ $('#window-result').textContent=!faces.length?'We’re changing the display. Try another pairing inside.':
+  !next?'Only '+tagSize+' pants are left for this set. Compare both cuts inside.':
+  tagSize==='M'&&next?'Both pieces are M. Try changing just the pants.':
+  'M kurta, '+tagSize+' pants. The set costs the same.';
 }
 function showWindow(){
- return '<div class="window-frame"><div class="glass"><img src="./assets/window.jpg" alt="A lilac set in Surma’s proposed shop window. The cream kurta tag stays on M." width="1650" height="929">'+
+ return '<div class="window-frame"><div class="glass"><img src="./assets/window.jpg" alt="Silver Hoops in Lilac. The cream kurta tag stays on M. The window reads Pick each size. ₹2,990 for the set." width="1672" height="941">'+
  '<button id="turn-tag" data-act="flip"><span id="flip-letter"></span></button></div></div>'+
  '<div class="welcome"><p class="place">At the window</p><h1>Which two are yours?</h1>'+
  '<div class="labelled"><strong>Silver Hoops</strong><span>'+products[0].price+' for the set</span></div>'+
@@ -84,7 +96,9 @@ function walkAction(act,data){
   return true;
  }
  if(act==='flip'&&view==='window'){
-   tagSize=tagSize==='M'?'L':'M';
+   const next=windowSizes().find(s=>s!==tagSize);
+   if(!next)return true;
+   tagSize=next;tableCut=0;windowPick=true;
    updateWindow();
    animate($('#flip-letter'),'flipped');
    return true;
@@ -98,7 +112,12 @@ function walkAction(act,data){
  }else if(act==='take'&&view==='table'){
    if(pi!==tableCut)start(tableCut);
    view='shopper';
-   if(stage==='choose'&&requestCount===0&&pi===0)want=['M',tagSize];
+   // Reopen a completed fitting only when she explicitly changes the display.
+   if(pi===0&&windowSizes().includes(tagSize)&&(windowPick||!inRoom||stage==='out')){
+     want=['M',tagSize];
+     if(stage!=='done'||changed().length){stage='choose';receiptShown=false}
+   }
+   windowPick=false;
  }else return false;
  draw({toTop:true});
  return true;

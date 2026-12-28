@@ -6,6 +6,8 @@ An independent fitting room concept for the BRICK & BOLD design competition. Thi
 
 [Start in the street](https://ukibash.github.io/the-fit-issue/#window) to flip the yellow tag and step up to the fabric table. Choose a tapered salwar or a wide farshi. The outfit follows you into the fitting room.
 
+The sign shows the whole set price. To test the window when the last pair sells out, request L pants in Silver Hoops and switch to **Shop floor**. Mark the pants missing. Select **Walk in** again. The yellow tag now flips to S instead of L. A second look at the window keeps your fit unless you flip the tag and take the new choice into the room.
+
 [Start in Room 02](https://ukibash.github.io/the-fit-issue/) to go directly to Silver Hoops. Request L pants to keep the M kurta on. Wait for the demonstration associate or switch to Shop floor and handle the request yourself. Try XL pants to see a missing size. Change sets for two other silhouettes, or save a fit card after the fitting.
 
 Ask for two new sizes and try keeping your original kurta with the new pants. The fit card follows your choices. **Shop floor** shows which pieces to return to each drawer, including any picked up before a cancellation. If one size is missing, you can still request the other piece.

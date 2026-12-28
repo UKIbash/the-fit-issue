@@ -18,7 +18,7 @@ const quiet=(...html)=>'<div class="quiet">'+html.join('<i class="split"></i>')+
 const line=(key,value)=>'<div class="between"><span>'+key+'</span><strong>'+value+'</strong></div>';
 const slip=(...contents)=>'<div class="slip">'+contents.join('')+'</div>';
 const $panel=$('#panel'),modal=$('#modal');
-let product,pi,view,stage,wear,want,pic,manual,waitStarted,missed,missing,scheduled,chosen,requestCount,served,elapsed;
+let product,pi,view,stage,wear,want,pic,manual,waitStarted,missed,missing,scheduled,chosen,served,elapsed;
 let trying,returns,cancelled,unavailableCount,inRoom,receiptShown;
 let dialogSeq=0;
 function start(index=0,reset=false){
@@ -29,7 +29,7 @@ function start(index=0,reset=false){
  till=null;
  if(reset){
     missed=new Map();missing=products.map(p=>p.out.map(s=>new Set(s)));manual=false;
-    requestCount=0;served=0;tagSize='M';tableCut=0;
+    served=0;tagSize='M';tableCut=0;windowPick=false;
     cancelled=0;unavailableCount=0;returns=new Map();
  }
  pi=index;product=products[pi];stage='choose';view='shopper';pic=0;wear=['M','M'];want=['M','L'];chosen=[];elapsed=null;
@@ -163,6 +163,7 @@ function staffPanel(){
 function draw(options={}){
  updateVisual();
  if(presentStore(options))return;
+ windowPick=false;
  beginFitting();
  document.title=(view==='staff'?'Shop floor':'Room 02')+' · The Fit Issue for Surma';
  $panel.innerHTML=view==='shopper'?customer():staffPanel();
@@ -185,7 +186,7 @@ function schedule(){
 function collect(){chosen.forEach(i=>returns.delete(railKey(i,want[i])));stage='fetch'}
 function deliver(){clearTimeout(scheduled);elapsed=Date.now()-waitStarted;served++;trying=[...want];stage='review'}
 function request(){
- chosen=changed();if(!chosen.length)return;requestCount++;
+ chosen=changed();if(!chosen.length)return;
  if(missingIn(chosen).length){
    unavailableCount++;stage='out';missingIn(chosen).forEach(i=>{let k=product.name+', '+items[i]+' '+want[i];missed.set(k,(missed.get(k)||0)+1)});
  }else{waitStarted=Date.now();stage='asked';schedule()}
@@ -238,7 +239,12 @@ function dialog(title,content){clearTimeout(scheduled);dialogSeq++;$('#inside').
 function showCard(){
  const n=dialog('My fit card','<canvas id="cardart" width="1200" height="810" aria-label="'+product.name+' '+pair()+'"></canvas><p class="copy">'+(stage!=='done'&&changed().length?'This card shows your original sizes. Confirm which pieces you’re keeping to update it.':'The code opens the set on Surma’s site. Your sizes stay on the card.')+'</p>'+
  quick('<button class="button" data-act="download" disabled>Save as image</button>',button('print','Print fitting kit','button secondary'))+quiet(productLink('View this set on Surma','link')));
- makeCard($('#cardart'),product,[...wear]).then(()=>{if(n===dialogSeq&&$('#cardart'))$('[data-act=download]').disabled=false}).catch(()=>{if(n===dialogSeq&&$('#cardart'))$('#cardart').outerHTML='<p>'+product.name+' in '+product.colour+' / '+pair()+'. Use the print option to save this pairing.</p>'});
+ makeCard($('#cardart'),product,[...wear]).then(()=>{if(n===dialogSeq&&$('#cardart'))$('[data-act=download]').disabled=false}).catch(()=>{
+   if(n!==dialogSeq||!$('#cardart'))return;
+   $('#cardart').outerHTML=slip(line(product.name,product.colour),line('Kurta',wear[0]),line('Pants',wear[1]));
+   $('#inside .copy').textContent='The image couldn’t load. Take a screenshot of these sizes or write them on the blank card in the fitting kit.';
+   $('#inside [data-act=download]').remove();
+ });
 }
 function showGuide(){
  const index=displayedStyle(),look=products[index],original=index===pi?wear:['M','M'];
