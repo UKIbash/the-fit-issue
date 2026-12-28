@@ -58,14 +58,17 @@ function updateWindow(){
  if(!faces.length)return;
  if(!faces.includes(tagSize))tagSize=faces[0]||'M';
  const next=faces.find(s=>s!==tagSize);
+ const old=$('#flip-out');
+ old.textContent=sign.textContent;
+ old.dataset.chars=old.textContent.length;
  sign.textContent=tagSize;
  sign.dataset.chars=tagSize.length;
  tag.disabled=key.hidden=!next;
  tag.setAttribute('aria-label','Pants '+tagSize+(next?'. Flip to '+next:''));
  key.textContent=!next?'':next==='M'?'Flip back to M':'Flip the tag to '+next;
  $('#window-result').textContent=!next?'Only '+tagSize+' pants are left for this set. Compare both cuts inside.':
-  tagSize==='M'&&next?'Both pieces are M. Try changing just the pants.':
-  'M kurta, '+tagSize+' pants. The set costs the same.';
+  tagSize==='M'&&next?'Both pieces are M. Try '+next+' pants.':
+  'M kurta, '+tagSize+' pants. Same price.';
 }
 function showWindow(){
  if(!windowSizes().length){
@@ -75,13 +78,27 @@ function showWindow(){
    button('table','Step inside')+'</div>';
  }
  return '<div class="window-frame"><div class="glass"><img src="./assets/window.jpg" alt="Silver Hoops in Lilac. The cream kurta tag stays on M. The window reads Pick each size. ₹2,990 for the set." width="1672" height="941">'+
- '<button id="turn-tag" data-act="flip"><span id="flip-letter"></span></button></div></div>'+
+ '<span class="backup-shirt">Kurta <strong>M</strong></span>'+
+ '<button id="turn-tag" data-act="flip"><span id="flip-out" aria-hidden="true"></span><span id="flip-letter"></span></button></div></div>'+
  '<div class="welcome"><p class="place">At the window</p><h1>Which two are yours?</h1>'+
  '<div class="labelled"><strong>Silver Hoops</strong><span>'+products[0].price+' for the set</span></div>'+
  '<p class="lead" id="window-result" role="status"></p>'+
- '<button class="button yellow" data-act="flip" id="turn-key"></button>'+
- button('table','Step inside')+
+ '<div class="street-steps"><button class="button yellow" data-act="flip" id="turn-key"></button>'+
+ button('table','Step inside')+'</div>'+
  '<p class="hint">Choose your kurta and pants sizes separately.</p></div>';
+}
+function mountWindow(){
+ const photo=$('.glass img');
+ const recover=()=>{
+   if(!photo.isConnected)return;
+   photo.hidden=true;
+   const holder=photo.parentElement;
+   if(holder.querySelector('#turn-tag'))holder.classList.add('tag-pair');
+   else{holder.parentElement.hidden=true;$('#walk').classList.add('no-window')}
+ };
+ photo.addEventListener('error',recover,{once:true});
+ if(photo.complete&&!photo.naturalWidth)recover();
+ updateWindow();
 }
 function switchTable(i){
  tableCut=i;
@@ -116,7 +133,7 @@ function presentStore(options){
  const outside=view==='window',plan=view==='plan';
  walk.className=plan?'plan':outside?'street':'table';
  walk.innerHTML=plan?showPlan():outside?showWindow():showTable();
- if(plan)setStop(stopIndex);else if(outside)updateWindow();else switchTable(tableCut);
+ if(plan)setStop(stopIndex);else if(outside)mountWindow();else switchTable(tableCut);
  document.title=(plan?'Store plan':outside?'Window':'Cut table')+' · The Fit Issue for Surma';
  if(!options.still)animate(walk,'enter');
  if(options.toTop){
@@ -150,7 +167,7 @@ function walkAction(act,data){
    if(!next)return true;
    tagSize=next;tableCut=0;windowPick=true;
    updateWindow();
-   animate($('#flip-letter'),'flipped');
+   animate($('#turn-tag'),'flipped');
    return true;
  }
  if(isWalk(act)){
