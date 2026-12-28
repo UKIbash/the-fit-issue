@@ -147,7 +147,7 @@ function presentStore(options){
  const browsing=walks();
  $('#stage').hidden=browsing;
  const cardTool=$('.tools [data-act="card"]');
- cardTool.hidden=browsing;
+ cardTool.hidden=browsing||!!colourTrial;
  const walk=$('#walk');
  walk.hidden=!browsing;
  if(!browsing){walk.replaceChildren();return false}

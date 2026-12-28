@@ -27,6 +27,8 @@ let product,pi,view,stage,wear,want,pic,manual,waitStarted,missed,missing,schedu
 let trying,returns,cancelled,unavailableCount,inRoom,receiptShown,fitEdited;
 let dialogSeq=0;
 let omitSizes=false;
+// During a whole-set colour trial, wear still belongs to the original set.
+let colourTrial=null;
 // A missing garment stays missing until the demo resets. Use an available
 // sample as the starting pair even if the usual M is no longer in its drawer.
 const sampleOrder=['M','L','S','XL','XS','XXL','XXXL','4XL'];
@@ -39,7 +41,7 @@ function start(index=0,reset=false){
  if(!reset&&inRoom&&!receiptShown)wear.forEach((size,i)=>toRail(i,size));
  inRoom=false;receiptShown=false;
  if(reset)omitSizes=false;
- till=null;
+ till=null;colourTrial=null;
  if(reset){
     missed=new Map();missing=products.map(p=>p.out.map(s=>new Set(s)));manual=false;
     served=0;tagSize='M';tableCut=0;windowPick=false;stopIndex=0;
@@ -60,13 +62,32 @@ const pending=()=>stage==='asked'||stage==='fetch';
 const changed=()=>items.map((_,i)=>i).filter(i=>wear[i]!==want[i]);
 const summary=(ix,opts=want)=>ix.map(i=>opts[i]+' '+items[i].toLowerCase()).join(' and ');
 const pair=(opts=wear)=>'Kurta '+opts[0]+' / Pants '+opts[1];
-const railKey=(i,size)=>product.id+'-'+i+'-'+size;
-function toRail(i,size){
- returns.set(railKey(i,size),{style:product.name,colour:product.colour,label:items[i]+' '+size,drawer:(i?'P':'K')+'–'+size});
+const railKey=(i,size,look=product)=>look.id+'-'+i+'-'+size;
+function toRail(i,size,look=product){
+ returns.set(railKey(i,size,look),{style:look.name,colour:look.colour,label:items[i]+' '+size,drawer:(i?'P':'K')+'–'+size});
 }
 function decideFit(next){
- for(const i of chosen)toRail(i,next[i]===wear[i]?want[i]:wear[i]);
+ if(colourTrial){
+   for(const i of [0,1])toRail(i,wear[i],products[colourTrial.index]);
+   colourTrial=null;
+ }else for(const i of chosen)toRail(i,next[i]===wear[i]?want[i]:wear[i]);
  wear=[...next];want=[...wear];stage='done';
+}
+function otherColour(){
+ return products.findIndex((look,index)=>look.name===product.name&&look.colour!==product.colour&&
+   want.every((size,i)=>sizesFor(look).includes(size)&&!missing[index][i].has(size)));
+}
+function requestColour(){
+ const index=otherColour();
+ if(stage!=='out'||index<0||colourTrial)return;
+ colourTrial={index:pi,pic,chosen};
+ pi=index;product=products[pi];pic=0;
+ // Both pieces travel together even when a size is unchanged.
+ chosen=[0,1];waitStarted=Date.now();stage='asked';schedule();
+}
+function restoreColour(){
+ pi=colourTrial.index;product=products[pi];pic=colourTrial.pic;
+ chosen=colourTrial.chosen;colourTrial=null;trying=[...wear];stage='out';
 }
 const idPhoto=i=>'./assets/'+product.id+['','-detail','-fit'][i]+'.jpg';
 const captions={
@@ -113,7 +134,7 @@ function handlePhotoLoss(e){
    swatch.className='look-colour';
    swatch.style.backgroundColor=products[+im.parentElement.dataset.look].tint;
    im.replaceWith(swatch);
- }else if(im.matches('.guidephoto,.demo-guide .pocket img')){
+ }else if(im.matches('.guidephoto,.demo-guide .pocket img,.shade-thumb img')){
    im.remove();
  }
 }
@@ -194,10 +215,25 @@ function comparePieces(){
  quick(button('accept','Keep this pairing'))+
  quiet(small('fit','Fit advice'),small('reject','Keep both originals'));
 }
+function colourChoice(look){
+ return '<button type="button" class="shade-swap" data-act="colour">'+
+  '<span class="shade-thumb" style="background:'+look.tint+'"><img src="./assets/'+look.id+'.jpg" alt=""></span>'+
+  '<span><strong>Request '+look.colour+'</strong><span>'+summary([0,1])+' ·&nbsp;'+look.price+'</span></span>'+
+  '<span aria-hidden="true">→</span></button>';
+}
+function compareColours(){
+ const prior=products[colourTrial.index].colour;
+ return '<span class="eyeline">'+product.name+' in '+product.colour+'</span><h1 class="step-title">How’s the fit?</h1>'+
+  '<p class="copy">Fit can vary by colour. Try the full set. Reach forward, then sit to check the waist.</p>'+
+  slip(line(prior,pair()),line(product.colour,pair(want)))+
+  quick(button('accept','Keep '+product.colour),button('reject','Back to '+prior,'button secondary'));
+}
 function lostPanel(){
  const unavailable=missingIn(chosen),left=chosen.filter(i=>!unavailable.includes(i));
- const message=summary(unavailable);
- return '<span class="eyeline">'+product.name+' in '+product.colour+'</span><h1>Out of stock here</h1><p class="copy">We don’t have the '+message+' in this shop. You can check Surma’s website for the same set or try a different size.</p>'+
+ const message=summary(unavailable),alt=products[otherColour()];
+ return '<span class="eyeline">'+product.name+' in '+product.colour+' / Demo</span><h1>Out of stock here</h1>'+
+  '<p class="copy">We don’t have the '+message+' in '+product.colour+'. '+(alt?'Would you try both pieces in another colour?':'Check the same set online or choose what to try next.')+'</p>'+
+  (alt?colourChoice(alt):'')+
  slip(line('Still in the room',pair()),line('Missing',message))+
  quick(left.length?button('partial','Request only '+summary(left)):productLink('Check Surma online'),button('choose','Choose again','button secondary'))+
  quiet(...(left.length?[productLink('Check online','link')]:[]),small('keep','Keep current fit'),small('staff','See shop floor'));
@@ -206,19 +242,21 @@ function customer(){
  if(stage==='choose')return choosePanel();
  if(stage==='out')return lostPanel();
  if(pending()){
- const desc=stage==='asked'?'The shop team has your request. You can stay in the room.':'An associate will knock. Reach around the curtain when you’re ready.';
+ const desc=stage==='asked'?(colourTrial?'Keep the '+products[colourTrial.index].colour+' set with you. We’ll bring both pieces in '+product.colour+'.':'The shop team has your request. You can stay in the room.'):'An associate will knock. Reach around the curtain when you’re ready.';
  return reqHeading()+'<h1 class="step-title">'+(stage==='asked'?'Request sent':'On the way')+'</h1><p class="copy">'+desc+'</p>'+
- slip(line('Bringing',summary(chosen)),line('In the room',pair()))+
+ (colourTrial?slip(line(product.colour,pair(want)),line(products[colourTrial.index].colour,pair())):
+  slip(line('Bringing',summary(chosen)),line('In the room',pair())))+
  (manual?'<p class="notice">You’re playing both roles. Switch to the shop floor to continue.</p>':'<p class="fitnote">The demo team will respond automatically. You can also take over on the shop floor.</p>')+
  quick(button('staff','See shop floor'),button('cancel','Cancel request','button secondary'));
  }
  if(stage==='review'){
+ if(colourTrial)return compareColours();
  if(chosen.length===2)return comparePieces();
  return '<span class="eyeline">Delivered to Room 02</span><h1 class="step-title">How does it feel?</h1>'+moodTest()+
  slip(line('Original',pair()),line('Trying now',pair(want)))+
  quick(button('accept','Keep '+summary(chosen)),button('reject','Stay with original','button secondary'))+quiet(small('choose','Try another size'));
  }
- return '<span class="eyeline">Your fit / '+product.name+'</span><h1 class="step-title">That’s your pair</h1><p class="copy">Ready to wrap it up? Check both labels at the demo till. If you’d like more time, take a fit card home.</p>'+
+ return '<span class="eyeline">'+product.name+' in '+product.colour+'</span><h1 class="step-title">That’s your pair</h1><p class="copy">Ready to wrap it up? Check both labels at the demo till. If you’d like more time, take a fit card home.</p>'+
  slip(line('Kurta',wear[0]),line('Pants',wear[1]),line('One set',product.price))+
  quick(button('till','Take to the till'),button('card',icon('wallet')+'My fit card','button secondary'))+
  quiet(small('choose','Adjust fit'),small('looks','Try another set'),small('print','Print fitting kit'));
@@ -226,15 +264,19 @@ function customer(){
 function staffPanel(){
  let html='';
  if(pending()){
-   html=reqHeading()+'<h1 class="step-title">'+(stage==='asked'?'Pick '+summary(chosen):'Ready to hand over')+'</h1><p class="copy">'+product.name+' in '+product.colour+'. '+(stage==='asked'?'Check the style, colour and size against the request. Leave the pieces that fit in the room.':'Knock once. Wait for her cue, then pass the swap around the closed curtain.')+'</p>'+
+   const pickNote=colourTrial?'Match both labels to this colour. Leave the '+products[colourTrial.index].colour+' set with her.':'Check the style, colour and size against the request. Leave the pieces that fit in the room.';
+   html=reqHeading()+'<h1 class="step-title">'+(stage==='asked'?'Pick '+summary(chosen):'Ready to hand over')+'</h1><p class="copy">'+product.name+' in '+product.colour+'. '+(stage==='asked'?pickNote:'Knock once. Wait for her cue, then pass the swap around the closed curtain.')+'</p>'+
    slip(...reqLines())+quick(stage==='asked'?button('pick','Mark picked up'):button('give','Mark delivered'))+
    quiet(...chosen.map(i=>small('missing'+i,'Missing '+items[i].toLowerCase())),small('shopper','Back to room'));
  }else if(stage==='review'){
-   html='<span class="eyeline">Room 02</span><h1 class="step-title">Delivered</h1><p class="copy">Give her time to try the new fit. Collect only what she hands back.</p>'+slip(line('Delivered',summary(chosen)),line('Wait time',duration(elapsed)))+quick(button('shopper','Compare sizes in the room'));
+   html='<span class="eyeline">Room 02</span><h1 class="step-title">Delivered</h1><p class="copy">Give her time to try the new fit. Collect only what she hands back.</p>'+slip(line(colourTrial?product.colour:'Delivered',summary(chosen)),line('Wait time',duration(elapsed)))+quick(button('shopper',colourTrial?'Compare both sets':'Compare sizes in the room'));
  }else if(stage==='done'){
    html='<span class="eyeline">Room 02 / Ready to wrap</span><h1 class="step-title">One set, two scans</h1><p class="copy">Check the style and colour on both labels. Scan each size separately and charge for one set if she buys.</p>'+slip(line(product.name,product.colour),line('Sizes',pair()),line('Set total',product.price))+quick(button('till','Check both labels'),button('clear','Clear room','button secondary'))+quiet(small('card','View fit card'));
  }else if(stage==='out'){
-   html='<span class="eyeline">Room 02 / Missing stock</span><h1 class="step-title">Check another option</h1><p class="copy">Offer to check the product page together. The missing sizes are in the restock list below.</p>'+quick(button('shopper','Return to fitting room'));
+   const alt=products[otherColour()];
+   html='<span class="eyeline">Room 02 / Missing stock</span><h1 class="step-title">Check another option</h1><p class="copy">'+
+    (alt?'Both sizes are here in '+alt.colour+'. Ask if she’d like to try that set before you fetch it.':'Offer to check the product page together.')+
+    ' The missing sizes are in the restock list below.</p>'+quick(button('shopper','Return to fitting room'));
  }else{
    html='<span class="eyeline">Shop floor / Room 02</span><h1 class="step-title">Ready for a request</h1><p class="copy">When a shopper asks for a new size, you’ll see the piece, drawer and room number here.</p>'+
    slip(line('Room 02',product.name),line('Current fit',pair()))+quick(button('shopper','Return to fitting room'));
@@ -409,6 +451,7 @@ function showCard(){
  });
 }
 function showGuide(){
+ if(colourTrial)return dialog('Trying another colour','<p class="copy">Keep the '+products[colourTrial.index].colour+' set in the room while you try both pieces in '+product.colour+'. Fit can vary between colours. Choose one complete set before saving your card.</p>'+quick(button('dismiss','Back to demo')));
  const index=displayedStyle(),look=products[index],original=index===pi?wear:startingPair(index);
  const miss=oneMissing(index,original);
  const blue=index===blueIndex,change=blue?0:1;
@@ -492,24 +535,32 @@ document.addEventListener('click',async e=>{
  case 'returned':returns.clear();break;
  case 'mode':manual=!manual;schedule();break;
  case 'ask':if(stage!=='choose')return;request();break;
+ case 'colour':requestColour();break;
  case 'partial':if(stage!=='out')return;missingIn(chosen).forEach(i=>want[i]=wear[i]);request();break;
  case 'choose':case 'cancel':
    clearTimeout(scheduled);
    receiptShown=false;fitEdited=true;
    if(stage==='fetch'||stage==='review')chosen.forEach(i=>toRail(i,want[i]));
    if(pending())cancelled++;
+   if(colourTrial){restoreColour();break}
    stage='choose';view='shopper';break;
  case 'missing0':case 'missing1':{
    if(!pending())return;const i=Number(a.slice(-1));if(!chosen.includes(i))return;
    clearTimeout(scheduled);
    returns.delete(railKey(i,want[i]));
    if(stage==='fetch')chosen.filter(j=>j!==i).forEach(j=>toRail(j,want[j]));
-   unavailableCount++;missing[pi][i].add(want[i]);recordMiss(i);stage='out';break;
+   unavailableCount++;missing[pi][i].add(want[i]);recordMiss(i);
+   if(colourTrial)restoreColour();else stage='out';
+   break;
  }
  case 'pick':if(stage!=='asked')return;collect();break;
  case 'give':if(stage!=='fetch')return;deliver();break;
  case 'accept':if(stage!=='review')return;decideFit(trying);break;
- case 'reject':if(stage!=='review')return;decideFit(wear);break;
+ case 'reject':
+   if(stage!=='review')return;
+   if(colourTrial){chosen.forEach(i=>toRail(i,want[i]));restoreColour()}
+   else decideFit(wear);
+   break;
  case 'keep':want=[...wear];stage='done';break;
  default:return;
  }
@@ -534,7 +585,7 @@ function previewPair(route){
 }
 function protectFitting(){
  if(!pending()&&stage!=='review')return false;
- const message=stage==='review'?'Your swap is in Room 02. Try both sizes and choose the pieces to keep.':'Your request is still open. Finish the swap or cancel it in Room 02 before moving on.';
+ const message=stage==='review'?(colourTrial?'Both colours are in Room 02. Choose which set to keep.':'Your swap is in Room 02. Try both sizes and choose the pieces to keep.'):'Your request is still open. Finish the swap or cancel it in Room 02 before moving on.';
  dialog('One swap in progress','<p class="copy">'+message+'</p>'+quick(button('resume','Return to Room 02')));
  return true;
 }

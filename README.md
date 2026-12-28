@@ -12,7 +12,9 @@ An independent fitting room concept for the BRICK & BOLD design competition. Thi
 
 The sign shows the whole set price. To test the window when the last pair sells out, request L pants in Silver Hoops and switch to **Shop floor**. Mark the pants missing. Select **Walk in** again. The yellow tag now flips to S instead of L. A second look at the window keeps your fit unless you flip the tag and take the new choice into the room.
 
-[Start in Room 02](https://ukibash.github.io/the-fit-issue/) to go directly to Silver Hoops in Lilac. Request L pants to keep the M kurta on. Wait for the demonstration associate or switch to Shop floor and handle the request yourself. Try XL pants to see a missing size. Change sets to compare styles and colours, or save a fit card after the fitting.
+[Start in Room 02](https://ukibash.github.io/the-fit-issue/) in Silver Hoops in Lilac. Request L pants and keep the M kurta on. Wait a few seconds or switch to **Shop floor** and handle the request yourself.
+
+After delivery, tap **Try another size** and request XL pants. The sample shop has none in Lilac. Select **Request Breezy Blue** to try the same style in both requested sizes. The Lilac set stays in the room until you decide. If you mark either blue piece missing on the shop floor, the team sees both shortages and the offer disappears.
 
 Ask for two new sizes and try keeping your original kurta with the new pants. The fit card follows your choices. **Shop floor** shows which pieces to return to each drawer, including any picked up before a cancellation. If one size is missing, you can still request the other piece.
 
