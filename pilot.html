@@ -71,6 +71,7 @@ main section{scroll-margin-top:200px}.fabric{margin-top:26px}.fabric div{display
 @media screen and (max-width:370px){.top nav{flex-wrap:nowrap;justify-content:space-between}.top nav a{font-size:12px}}
 @media print{.fabric img{height:70mm}.fabric{margin-top:5mm}.report{break-before:page;border:0;margin:0;padding:0}.report .split{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.report article{padding:4mm 0}.report h2{font-size:17pt}#evidence .hero{padding:5mm;background:#efe9fb}#evidence details{margin-top:3mm}#evidence details p,.report article p{font-size:10.5pt}#evidence .lead{max-width:none;font-size:13pt}.report article .small{font-size:9pt}.report .label{font-size:8pt}#evidence .report .split{break-inside:avoid}#cost label.check{margin-bottom:1mm}#units{font-size:25pt}#cost .wide{padding-top:4pt}#study td,#study th{padding:7pt 3pt}}
 @media print{body{background:white}*{print-color-adjust:exact}#cost .wide{margin-top:0}#cost .hero{margin:4pt 0}#cost .bill{margin-top:6pt;padding-top:1pt}#cost .line{padding:2.5pt 0}.report article p{font-size:10pt}.report .split{gap:4mm}.report article .small{margin-top:2mm}.report h2{margin-bottom:2.5mm}.report article{padding-top:2mm}.report article p+p{margin-top:1.8mm}#cost .hint{font-size:8pt}.printonly a{font-weight:700}#cost .line small{font-size:7.8pt}}
+@media print{#results .wide{padding-top:6pt;margin-top:6pt}#results h2{font-size:14pt;margin-bottom:4pt}#results .hero{margin:2pt 0}#results .hero p,#results .hint{font-size:8pt}#results .check{font-size:9pt}#results th,#results td,#tallies td{padding:3pt 2pt}#results .line{font-size:9pt}#results h1{font-size:22pt}#results .line input{width:70px}}
 </style>
 </head>
 <body>
@@ -253,6 +254,16 @@ main section{scroll-margin-top:200px}.fabric{margin-top:26px}.fabric div{display
 <p><b>Check it.</b> Can she head home with the colour and find the set again without giving a phone number?</p>
 <p class="small"><a href="https://peaklife.in/uniqlo-debuts-in-style-in-india/">PeakLife photos</a> &nbsp; · &nbsp; <a href="https://www.frdc.in/work/uniqlo-ambience-mall">FRDC</a> &nbsp; · &nbsp; <a href="https://faq-in.uniqlo.com/pkb_Home_UQ_IN?id=kA0Ie000000TOTZ">UNIQLO India</a></p></article>
 </div>
+<div class="wide noprint">
+<h2>What makes this Surma’s?</h2>
+<div class="split"><div>
+<p><b>Separate sizes already exist.</b> <a href="https://aramya.in/collections/most-loved-kurta-sets">Aramya</a> and <a href="https://etre.in/pages/custom-fit">être</a> both offer different top and bottom sizes. <a href="https://www.ebayinc.com/stories/news/ebay-inc-rebecca-minkoff-deliver-next-generation-shopping/">Rebecca Minkoff’s fitting rooms</a> let shoppers request sizes from a mirror.</p>
+<p>Surma can make its own online size choice visible from the street. Carry the pocket from the garment to the curtain and the apron. A shopper can ask quietly without a phone. If she tells you which shoes she wears, offer to write a note about the hem she liked.</p>
+<div class="actions"><a href="./index.html#table" target="_blank" rel="noopener">Pick shoes at the table ↗</a></div></div>
+<div><p><b>The last M may be in the shop.</b> <a href="https://ideas.repec.org/a/inm/ormsom/v23y2021i6p1580-1596.html">Lee, Kesavan and Deshpande</a> studied how fitting-room traffic can make stock hard to find. Their field experiments support prompt recovery. Surma would need its own trial to measure any gain.</p>
+<p>A shopper leaves with an M kurta and L pants. The next shopper needs the M pants she handed back. Check the rail by style, colour and size. Keep the original price tags intact as required by <a href="https://surma.in/pages/returns-and-exchange">Surma’s online policy</a>. The clips belong on the paper fitting tags.</p>
+<div class="actions"><a href="./index.html#rail" target="_blank" rel="noopener">Find the M pants ↗</a></div></div>
+</div></div>
 <div class="actions"><a href="#study" class="primary">Run the five-person test</a><button onclick="window.print()">Print field report</button></div>
 </div></section>
 <section id="results" hidden>
@@ -272,9 +283,18 @@ main section{scroll-margin-top:200px}.fabric{margin-top:26px}.fabric div{display
 </div>
 <div class="wide">
 <h2>Compare each day</h2>
+<p class="hint">Require higher entry rates and more bills per day on both Tuesdays and Saturdays. Fitting conversion and on-time service must hold or improve. Aim for at least 90% of requests delivered on time in each tag group. These thresholds are proposed for this trial.</p>
+<label class="check"><input type="checkbox" id="compromised"><span>One or more sessions were disrupted<small>Examples include a different promotion, staffing level or missing interval. Keep stockouts in the counts.</small></span></label>
 <div class="tablebox"><table class="compact"><thead><tr><th>Window</th><th>Entry rate</th><th>Fitting conversion</th><th>Bills per day</th><th>Late or missing</th></tr></thead><tbody id="compare"></tbody></table></div>
 <div class="hero ink" aria-live="polite"><h2 id="decision">Waiting for counts</h2><p id="why"></p></div>
 <p class="hint" style="margin-top:15px">For each pair of days, divide In by Pass, Bought by Tried, Bills by two, and Late plus Missing by Asked. Compare unrounded rates. A dash means incomplete data or a zero denominator. Ten requests per group is a practical minimum for this pilot. Four weeks can only give an early indication. Count net extra sets separately to assess payback.</p>
+<div class="wide" id="net">
+<h2>Would the window cover its cost?</h2>
+<p class="hint">Optional. Use the full four days in each condition. Enter sets sold from the till, including every set on a shared bill. The contribution below already allows for expected returns. If you use counts after returns, remove that allowance in the <a href="#cost">budget</a>.</p>
+<label for="taggedUnits" class="line"><span>Sets sold with window tags</span><input id="taggedUnits" type="number" inputmode="numeric" min="0" max="99999"></label>
+<label for="plainUnits" class="line"><span>Sets sold with a plain window</span><input id="plainUnits" type="number" inputmode="numeric" min="0" max="99999"></label>
+<p id="difference" class="help" role="status"></p><p class="hint">This comparison holds the service constant. Weather, events and stock can change sales. Check the day results above before extending the trial.</p>
+</div>
 <div class="actions"><button class="primary" onclick="window.print()">Print comparison</button><button id="exportDays">Download counts</button><button id="resetDays">Clear counts</button><a href="#cost">Review costs</a></div>
 </div>
 </section>
@@ -297,7 +317,21 @@ function page(){
  document.title=nameOf[key]+' · The Fit Issue for Surma';window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',page);
+function estimateGap(){
+ const margin=by('margin'),pair=['taggedUnits','plainUnits'].map(by),amount=margin.valueAsNumber;
+ if(!margin.validity.valid||!Number.isInteger(amount))return put('difference','Check contribution per set in the budget.');
+ const cover=Math.ceil(3067/amount),intro='The ₹3,067 display needs '+cover+' extra sets at '+money(amount)+' per set. ';
+ if(pair.some(e=>!e.validity.valid))return put('difference','Use whole set counts from 0 to 99,999.');
+ if(pair.some(e=>!e.value))return put('difference',intro+'Enter both totals to see the gap.');
+ const delta=pair[0].valueAsNumber-pair[1].valueAsNumber;
+ const net=delta*amount-3067;
+ const change=delta===0?'The two windows sold the same number of sets. ':Math.abs(delta)+(Math.abs(delta)===1?' set ':' sets ')+(delta>0?'more':'fewer')+' on tag days. ';
+ const remainder=net===0?'The difference exactly covers the display cost.':net>0?money(net)+' above the display cost.':money(-net)+' short of the display cost.';
+ put('difference',intro+change+remainder+' Compare the full trial cost separately.');
+}
+by('net').oninput=estimateGap;
 function cost(){
+ estimateGap();
  const vals=['rate','hours','margin','cards'].map(id=>by(id).valueAsNumber);
  const [rate,hours,margin,cards]=vals,seats=by('seat').checked;
  by('seatLine').hidden=!seats;
@@ -388,18 +422,19 @@ function compare(){
  if(issues.length)return answer('Check the counts','Correct the highlighted group before reading the result.');
  if(matrix.some(r=>!r))return answer('Waiting for counts','Complete all four rows. Keep the tags only if entry rate and bills per day rise on both days of the week, without worse fitting conversion or service.');
  if(thin||matrix.some(r=>r.includes(null)))return answer('Repeat on matched days','We need foot traffic, fittings and at least ten swap requests in every group to judge service.');
+ if(by('compromised').checked)return answer('Repeat the affected days','Keep the original sheet. Run a matching replacement day before making a decision.');
  const fails=[];
  for(const [day,j] of [['Tuesday',0],['Saturday',2]]){
   const a=matrix[j],b=matrix[j+1];const why=[];
-  if(a[0]<=b[0])why.push('entry rate did not rise');if(a[2]<=b[2])why.push('bills per day did not rise');if(a[1]<b[1])why.push('fitting conversion fell');if(a[3]>b[3])why.push('late or missing share rose');
+  if(a[0]<=b[0])why.push('entry rate did not rise');if(a[2]<=b[2])why.push('bills per day did not rise');if(a[1]<b[1])why.push('fitting conversion fell');if(a[3]>b[3])why.push('late or missing share rose');if(a[3]>.1)why.push('fewer than 90% of tag-day requests arrived on time');
   if(why.length)fails.push(day+' · '+why.join(', ')+'.')
  }
  if(fails.length)return answer('Revise and repeat',fails.join(' '));
  answer('Keep the tags for a longer test','Both day pairs meet the pilot rule. Check for stockouts or promotions before extending it. More bills alone cannot prove that the trial paid for itself.');
 }
-by('groups').oninput=compare;
-by('resetDays').onclick=()=>{if(confirm('Clear all four rows of counts?')){dayData().flat().forEach(t=>t.value='');compare()}};
-by('exportDays').onclick=()=>csv('Surma-window-counts.csv',[['Days',...cols],...dayData().map((r,k)=>[labels[k],...r.map(t=>t.validity.valid?t.value:'')])]);
+by('groups').oninput=compare;by('compromised').onchange=compare;
+by('resetDays').onclick=()=>{if(confirm('Clear all four rows, disruptions and sales totals?')){dayData().flat().forEach(t=>t.value='');by('compromised').checked=false;by('taggedUnits').value='';by('plainUnits').value='';estimateGap();compare()}};
+by('exportDays').onclick=()=>csv('Surma-window-counts.csv',[['Days',...cols],...dayData().map((r,k)=>[labels[k],...r.map(t=>t.validity.valid?t.value:'')]),[],['Disrupted','Tag units','Plain units','Contribution INR','Decision'],[by('compromised').checked?'Yes':'No',...['taggedUnits','plainUnits','margin'].map(id=>by(id).validity.valid?by(id).value:''),by('decision').textContent]]);
 page();cost();simulate();score();compare();
 </script>
 </body>

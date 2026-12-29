@@ -66,8 +66,9 @@ function tillAction(b){
    receiptShown=true;
    dialog('Sample receipt','<div class="till-paper receipt"><img class="logo" src="./assets/surma.svg" alt="Surma"><h3>'+product.name+'</h3><p>'+product.colour+'</p>'+
    line('Kurta',wear[0])+line('Pants',wear[1])+'<div class="total">'+line('1 set',product.price)+'</div><p class="demo-stamp">Sample only. No payment taken.</p></div>'+
-   '<p class="copy">Both sizes stay together on one receipt. The pieces you tried and returned go back to their own drawers.</p>'+
-   quick(button('card','My fit card'),button('resume','Back to fitting','button secondary')));
+   '<p class="copy">Both sizes stay on one receipt. Leave the price tags intact. Check the return rail before you call a size unavailable.</p>'+
+   quick(button('card','My fit card'),button('resume','Back to fitting','button secondary'))+
+   quiet(external('./index.html#rail','Try the next shopper’s request','link'),external('https://surma.in/pages/returns-and-exchange','Online policy','link')));
    revealFocus(modal.querySelector('.close'));announce('Sample receipt. One set '+product.price+'. No payment taken.');
    return true;
  }

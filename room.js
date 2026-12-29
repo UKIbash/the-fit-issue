@@ -40,7 +40,7 @@ function start(index=0,reset=false){
  // One fitting sample per size. Pass unused pieces back when changing sets.
  if(!reset&&inRoom&&!receiptShown)wear.forEach((size,i)=>toRail(i,size));
  inRoom=false;receiptShown=false;
- if(reset)omitSizes=false;
+ if(reset){omitSizes=false;shoe='';}
  till=null;colourTrial=null;
  if(reset){
     missed=new Map();missing=products.map(p=>p.out.map(s=>new Set(s)));manual=false;
@@ -202,7 +202,29 @@ function choosePanel(){
  '<p class="intro">'+intro+'</p>'+selectRow(0)+selectRow(1)+
  '<p class="fitnote">'+info+'</p>'+quick(cta)+quiet(small('fit','Fit advice'),...(list.length?[small('keep','Keep '+wear[0]+' + '+wear[1])]:[]),small('guide','Demo guide'));
 }
-const reqLines=()=>chosen.map(i=>line(items[i]+' '+want[i],'Drawer '+(i?'P':'K')+'–'+want[i]));
+const pendingRail=()=>stage==='asked'?chosen.filter(i=>returns.has(railKey(i,want[i]))):[];
+const reqLines=()=>chosen.map(i=>line(items[i]+' '+want[i],stage==='fetch'?'With associate':returns.has(railKey(i,want[i]))?'Return rail':'Drawer '+(i?'P':'K')+'–'+want[i]));
+function checkRail(position=0){
+ const i=pendingRail()[position];
+ if(i===undefined)return;
+ const size=want[i];
+ const other=size==='M'?'L':'M';
+ const alt=products.find(p=>p.colour!==product.colour&&p.name===product.name)||products.find(p=>p.colour!==product.colour);
+ const ticket=(label,colour,z,act)=>button('rail-'+act,label+' · '+colour+' · '+items[i]+' '+z,'button secondary');
+ const ok=ticket(product.name,product.colour,size,'match');
+ const wrongSize=ticket(product.name,product.colour,other,'size');
+ const wrongColour=ticket(alt.name,alt.colour,size,'colour');
+ dialog('Which label matches?', '<p class="copy">Room 02 needs '+product.name+' in '+product.colour+', '+items[i].toLowerCase()+' '+size+'. Check the actual garment before leaving the rail.</p>'+
+ '<div class="rail-check"><strong>Practice labels</strong><br>Compare style, colour and size. Keep the original price tag on.</div>'+
+ '<div class="rail-options" data-position="'+position+'">'+(i?[wrongColour,ok,wrongSize]:[wrongSize,wrongColour,ok]).join('')+'</div>'+
+ '<p id="rail-clue" class="notice" role="status"></p>'+quiet(small('dismiss','Back to request')));
+}
+function railVisit(){
+ // Separate example. The first M/L pair has already left this sample shop.
+ start(0,true);missing[0][0].add('M');missing[0][1].add('L');
+ wear=['L','S'];trying=[...wear];want=['L','M'];toRail(1,'M');
+ view='staff';manual=true;request();
+}
 const reqHeading=()=>'<div class="between"><span class="eyeline">Room 02 / '+product.name+'</span><span id="clock"></span></div>';
 function comparePieces(){
  const row=(label,i)=>'<div class="match-row" role="radiogroup" aria-label="'+label+' to keep"><strong>'+label+'</strong>'+
@@ -264,10 +286,11 @@ function customer(){
 function staffPanel(){
  let html='';
  if(pending()){
-   const pickNote=colourTrial?'Match both labels to this colour. Leave the '+products[colourTrial.index].colour+' set with her.':'Let her know you’ve got the request. Check the style, colour and size. Leave what fits in the room.';
+   const fromRail=pendingRail().length>0;
+   const pickNote=fromRail?'The drawer looks empty. A shopper just handed back the piece you need. Check the rail before reporting a shortage.':colourTrial?'Match both labels to this colour. Leave the '+products[colourTrial.index].colour+' set with her.':'Let her know you’ve got the request. Check the style, colour and size. Leave what fits in the room.';
    html=reqHeading()+'<h1 class="step-title">'+(stage==='asked'?'Pick '+summary(chosen):'Ready to hand over')+'</h1><p class="copy">'+product.name+' in '+product.colour+'. '+(stage==='asked'?pickNote:'Knock once. Wait for her cue, then pass the swap around the closed curtain.')+'</p>'+
-   '<div role="status" id="wait-reminder"></div>'+slip(...reqLines())+quick(stage==='asked'?button('pick','Mark picked up'):button('give','Mark delivered'))+
-   quiet(...chosen.map(i=>small('missing'+i,'Missing '+items[i].toLowerCase())),small('shopper','Back to room'));
+   '<div role="status" id="wait-reminder"></div>'+slip(...reqLines())+quick(stage==='asked'?(fromRail?button('pick','Check the return rail'):button('pick','Mark picked up')):button('give','Mark delivered'))+
+   quiet(...chosen.map(i=>small('missing'+i,(pendingRail().includes(i)?'Can’t find ':'Missing ')+items[i].toLowerCase())),small('shopper','Back to room'));
  }else if(stage==='review'){
    html='<span class="eyeline">Room 02</span><h1 class="step-title">Delivered</h1><p class="copy">Give her time to try the new fit. Collect only what she hands back.</p>'+slip(line(colourTrial?product.colour:'Delivered',summary(chosen)),line('Wait time',duration(elapsed)))+quick(button('shopper',colourTrial?'Compare both sets':'Compare sizes in the room'));
  }else if(stage==='done'){
@@ -281,7 +304,7 @@ function staffPanel(){
    html='<span class="eyeline">Shop floor / Room 02</span><h1 class="step-title">Ready for a request</h1><p class="copy">When a shopper asks for a new size, you’ll see the piece, drawer and room number here.</p>'+
    slip(line('Room 02',product.name),line('Current fit',pair()))+quick(button('shopper','Return to fitting room'));
  }
- if(returns.size){
+ if(returns.size&&!pendingRail().length){
   html+='<div class="list put-back"><div class="between"><strong>Return to rail</strong>'+small('returned','Mark returned')+'</div>'+
   Array.from(returns.values()).map(r=>'<div class="return-piece"><span>'+r.style+' / '+r.colour+'</span>'+line(r.label,'Drawer '+r.drawer)+'</div>').join('')+'</div>';
  }else if(stage==='done')html+='<p class="fitnote">All pieces accounted for.</p>';
@@ -402,6 +425,20 @@ function makeCard(canvas,p,fit,[qr,logo,photo,detail]){
    ctx.drawImage(image,image.width*x-sw/2,image.height*y-sh/2,sw,sh,515,388,624,180);
  }
  ctx.imageSmoothingEnabled=false;ctx.drawImage(qr,951,588,188,188);ctx.imageSmoothingEnabled=true;
+ const note=shoeNote(p);
+ if(note){
+   canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' '+note);
+   const words=note.split(' ');let first='',second='';
+   ctx.font='500 28px Outfit, Arial';
+   for(const word of words){
+     if(!second&&ctx.measureText((first+' '+word).trim()).width<412)first=(first+' '+word).trim();
+     else second=(second+' '+word).trim();
+   }
+   label(first,512,616,28,500,'#822334');label(second,512,653,28,500,'#822334');
+   label('Find this set on surma.in',512,708,26);
+   label(fit&&fit[0]===fit[1]?'Choose '+fit[0]+' for both pieces.':'Tap “Want Different Sizes”',512,748,25,500,'#625455');
+   return;
+ }
  label('Find this set on surma.in',512,635,31);
  label(fit&&fit[0]===fit[1]?'Choose '+fit[0]+' for both pieces.':'Tap “Want Different Sizes”',512,683,30,500,'#822334');
  label('BRICK & BOLD  /  STORE CONCEPT',512,751,22,600,'#685e55');
@@ -440,7 +477,8 @@ function displayPhoto(step){
 function showCard(){
  const look=product,sizes=[...wear],confirmed=stage==='done',shopper=view==='shopper';
  const n=dialog('My fit card','<canvas id="cardart" width="1200" height="810" role="img" aria-label="Preparing your card"></canvas>'+
- '<label class="card-choice"><input type="checkbox" id="card-sizes" autocomplete="off" '+(confirmed&&shopper&&!omitSizes?'checked ':'')+'disabled><span>'+(shopper?(confirmed?'Include my sizes':'Include the sizes in the room'):'Include sizes with her permission')+'</span></label>'+
+ shoeMenu('card-shoes')+'<p class="shoe-note" aria-live="polite"></p>'+
+  '<label class="card-choice"><input type="checkbox" id="card-sizes" autocomplete="off" '+(confirmed&&shopper&&!omitSizes?'checked ':'')+'disabled><span>'+(shopper?(confirmed?'Include my sizes':'Include the sizes in the room'):'Include sizes with her permission')+'</span></label>'+
  '<p class="card-hint" role="status"></p>'+
  quick('<button class="button" data-act="download" disabled>Save as image</button>',button('print','Print fitting kit','button secondary'))+quiet(productLink('View this set on Surma','link')));
  const canvas=$('#cardart'),toggle=$('#card-sizes'),save=$('#inside [data-act=download]'),hint=$('#inside .card-hint');
@@ -449,16 +487,20 @@ function showCard(){
    function preview(){
      const fit=toggle.checked?sizes:null;
      makeCard(canvas,look,fit,art);
+     const note=$('#inside .shoe-note');
+     note.hidden=!shoe;note.textContent=shoeNote(look);
      hint.textContent=!fit?'Save the look for a second opinion. The image and link leave out both sizes.':
        !confirmed?'These are the sizes already in the room. Confirm your pair to save a swap.':
        'The sizes appear on the image only. Untick to save just the look.';
      save.textContent=fit?'Save my fit':'Save the look';
    }
+   $('#card-shoes').addEventListener('change',e=>{shoe=e.target.value;preview()});
    toggle.addEventListener('change',()=>{if(shopper)omitSizes=!toggle.checked;preview()});
    preview();toggle.disabled=false;save.disabled=false;
  }).catch(()=>{
    if(n!==dialogSeq||!$('#cardart'))return;
    const details=toggle.checked?[line('Kurta',sizes[0]),line('Pants',sizes[1])]:[];
+   $('#card-shoes').closest('label').remove();$('#inside .shoe-note').remove();
    canvas.outerHTML=slip(line(look.name,look.colour),...details);
    hint.textContent='The image couldn’t load. Open the set on Surma or print the blank card in the fitting kit.';
    toggle.closest('label').remove();save.remove();
@@ -545,8 +587,9 @@ document.addEventListener('click',async e=>{
  }
  case 'staff':case 'shopper':view=a;schedule();break;
  case 'reset':resetVisit();break;
- case 'blue-visit':modal.close();start(blueIndex);break;
- case 'clear':start(0);break;
+ case 'rail-start':modal.close();railVisit();break;
+  case 'blue-visit':modal.close();start(blueIndex);break;
+ case 'clear':shoe='';omitSizes=false;windowPick=false;tagSize='M';tableCut=0;start(0);break;
  case 'returned':returns.clear();break;
  case 'mode':manual=!manual;schedule();break;
  case 'ask':if(stage!=='choose')return;request();break;
@@ -559,8 +602,12 @@ document.addEventListener('click',async e=>{
    if(pending())cancelled++;
    if(colourTrial){restoreColour();break}
    stage='choose';view='shopper';break;
- case 'missing0':case 'missing1':{
+ case 'missing0':case 'missing1':case 'absent0':case 'absent1':{
    if(!pending())return;const i=Number(a.slice(-1));if(!chosen.includes(i))return;
+   if(a.startsWith('missing')&&pendingRail().includes(i)){
+     dialog('Check both places first','<p class="copy">The return rail lists '+product.name+' in '+product.colour+', '+items[i].toLowerCase()+' '+want[i]+'. Check there and in drawer '+(i?'P':'K')+'–'+want[i]+' before marking it unavailable.</p>'+quick(button('dismiss','Back to request'),button('absent'+i,'Missing in both','button secondary')));return;
+   }
+   if(a.startsWith('absent'))modal.close();
    clearTimeout(scheduled);
    returns.delete(railKey(i,want[i]));
    if(stage==='fetch')chosen.filter(j=>j!==i).forEach(j=>toRail(j,want[j]));
@@ -568,7 +615,19 @@ document.addEventListener('click',async e=>{
    if(colourTrial)restoreColour();else stage='out';
    break;
  }
- case 'pick':if(stage!=='asked')return;collect();break;
+ case 'rail-colour':case 'rail-size':{
+   if(!modal.open||!$('#rail-clue')||!pendingRail().length)return;
+   $('#rail-clue').textContent=a==='rail-size'?'Right style and colour, wrong size. Check the size again.':'Check the style and colour. Keep every piece in the requested set.';
+   $('#rail-clue').scrollIntoView({block:'nearest'});return;
+ }
+ case 'rail-match':{
+   if(!modal.open||!$('#rail-clue')||stage!=='asked'||!pendingRail().length)return;
+   const next=Number($('#inside .rail-options').dataset.position)+1;
+   // Commit both rail movements together so backing out never loses a piece.
+   if(next<pendingRail().length)return checkRail(next);
+   modal.close();collect();break;
+ }
+ case 'pick':if(stage!=='asked')return;if(pendingRail().length)return checkRail();collect();break;
  case 'give':if(stage!=='fetch')return;deliver();break;
  case 'accept':if(stage!=='review')return;decideFit(trying);break;
  case 'reject':
@@ -608,7 +667,7 @@ function resetVisit(){
  photoMisses.clear();
  const route=location.hash.slice(1);
  start(route==='kurta'?blueIndex:0,true);
- if(isWalk(route))view=route;
+ if(route==='rail')railVisit();else if(isWalk(route))view=route;
 }
 function tryBlue(){
  if(protectFitting())return;
@@ -624,6 +683,14 @@ function tryBlue(){
 resetVisit();
 window.addEventListener('hashchange',()=>{
  const next=location.hash.slice(1);
+ if(next==='rail'){
+   if(protectFitting())return;
+   if(modal.open)modal.close();
+   if(fitEdited||stage!=='choose'||windowPick||pi!==0){
+     dialog('Start the rail example?','<p class="copy">This starts a new sample fitting. Save your card first if you want to keep it.</p>'+quick(button('resume','Keep my visit'),button('rail-start','Start the example','button secondary')));return;
+   }
+   railVisit();draw({toTop:true});return;
+ }
  if(next&&!isWalk(next)&&!['till','kurta','card'].includes(next))return;
  if(modal.open)modal.close();
  if(isWalk(next))walkAction(next,{});

@@ -4,6 +4,12 @@ An independent fitting room concept for the BRICK & BOLD design competition. Thi
 
 ## Try it
 
+[Find the M pants](https://ukibash.github.io/the-fit-issue/#rail). A first shopper has left with the M kurta and L pants in Lilac. The next one wears the L kurta and asks to swap her S pants for M. Check the return rail, match the colour, style and size, then mark delivery. This is a fresh sample scenario with manual service. Both pieces that left in the first set are unavailable. The window retires its M kurta display.
+
+[Choose a pair of shoes](https://ukibash.github.io/the-fit-issue/#table) for a styling note matched to the hem. The optional choice lasts through this visit. Edit the note choice or omit it on the fit card. Clearing the room or resetting the demo removes the preference.
+
+The day comparison now checks service as well as improvement. To advance, deliver at least 90% of requests on time in each tag group. Repeat disrupted comparisons. The optional set counts compare the ₹3,067 display against gross unit changes at the selected contribution per set. They cannot establish causation or full pilot payback.
+
 The [store trial](https://ukibash.github.io/the-fit-issue/pilot.html#evidence) connects four documented stores to the decisions in this proposal. It includes a count of comfort mentions in 170 public Silver Hoops set reviews. No raw review data is stored here.
 
 Use the [walk-through](https://ukibash.github.io/the-fit-issue/pilot.html#study) with five consenting adults and a paper model. The [two-room rehearsal](https://ukibash.github.io/the-fit-issue/pilot.html#rush) illustrates simultaneous requests. The [budget](https://ukibash.github.io/the-fit-issue/pilot.html#cost) combines supplier list prices with editable staff and contribution assumptions for eight test days in a furnished store. The [comparison](https://ukibash.github.io/the-fit-issue/pilot.html#results) starts blank. It compares Tuesdays and Saturdays separately and flags incomplete or inconsistent counts.

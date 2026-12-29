@@ -49,6 +49,18 @@ function setStop(i){
  $('[data-act="plan-next"]').textContent=i===stops.length-1?'Try the fitting room':'Next · '+stops[i+1][0];
 }
 const cutNames=['Tapered','Wide'];
+// A volunteered detail stays in this fitting only. The QR always points to the product.
+let shoe='';
+const shoeLabels={juttis:'Silver juttis',trainers:'Trainers',heels:'Low heels'};
+const hemNotes={
+ hoops:{juttis:'I’d pick the tapered hem for your silver juttis.',trainers:'Try the tapered hem just above your trainers.',heels:'Try the ankle pleats with your low heels.'},
+ farshi:{juttis:'Let the wide hem skim your silver juttis.',trainers:'Check the wide hem clears your trainer soles.',heels:'Walk in your low heels to check the wide hem.'},
+ note:{juttis:'Try the cropped pants with your silver juttis.',trainers:'Let the cropped hem show your trainers.',heels:'Try the cropped hem with your low heels.'}
+};
+const shoeNote=look=>shoe?hemNotes[look.id==='blue'?'hoops':look.id][shoe]:'';
+function shoeMenu(id){
+ return '<label class="styling" for="'+id+'"><span>My shoes <small>Optional</small></span><select id="'+id+'"><option value="">Skip the note</option>'+Object.entries(shoeLabels).map(([key,val])=>'<option value="'+key+'" '+(shoe===key?'selected':'')+'>'+val+'</option>').join('')+'</select></label>';
+}
 const cutGuide=[
   'The lilac salwar narrows at the ankle. Slip your phone into a pocket and sit down. Does the waist still feel right?',
   'Turn up the hem. The checks are woven into the cloth. Try the wide farshi with your shoes and see where it falls.'
@@ -116,10 +128,14 @@ function switchTable(i){
  const p=products[i];
  document.querySelectorAll('[data-cut]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.cut===i)));
  const strip=$('#cut-description');
- strip.innerHTML='<div class="labelled"><strong>'+p.name+'</strong><span>'+p.price+'</span></div><p class="copy">'+cutGuide[i]+'</p>';
+ strip.innerHTML='<div class="labelled"><strong>'+p.name+'</strong><span>'+p.price+'</span></div><p class="copy">'+(shoeNote(p)||cutGuide[i])+'</p>';
  $('#other-cut').textContent=i?'Compare the tapered cut':'Compare the wide cut';
  $('#take-in').textContent='Try '+p.name;
 }
+document.addEventListener('change',e=>{
+ if(e.target.id!=='table-shoes')return;
+ shoe=e.target.value;switchTable(tableCut);
+});
 function recoverTablePhoto(im){
  const photos=im.closest('.table-photos');
  im.hidden=true;
@@ -139,7 +155,7 @@ function showTable(){
  '<button class="hem-button" data-cut="1" aria-label="Choose the wide checked farshi"><img src="./assets/farshi-detail.jpg" alt="The wide Sudoku Farshi trousers fall over the shoes"><span class="cut-name">Wide</span></button></div></div>'+
  '<div class="welcome">'+small('window','Back to the window')+
  '<h1>Which shoes would you wear with these?</h1>'+
- '<p class="lead">Compare the hems in Surma’s photos. Tap either pair to choose a cut.</p>'+
+ '<p class="lead">Tap a hem to compare cuts. Pick your shoes for a note on your card.</p>'+shoeMenu('table-shoes')+
  '<div id="cut-description" aria-live="polite"></div><button class="link" id="other-cut" data-act="other-cut"></button><button class="button" id="take-in" data-act="take"></button>'+
  '<p class="hint">Each pair comes with its own matching kurta.</p></div>';
 }
