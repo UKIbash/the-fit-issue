@@ -11,9 +11,9 @@ const stops=[
  ['The fabric table','She mentions her silver juttis. Let her feel both hems. Offer to bring the tapered salwar and wide farshi to her room.',
   'If she wants to browse alone','Point out the fitting rooms and step back. Leave both cuts in reach and both prices in view.'],
  ['Room 02','The pants pinch as she sits on the bench inside. She clips L on the pants tag and slips it into the curtain pocket.',
-  'If both rooms need help','Shield each clip as you lift the tag. Keep one apron pocket for Room 01 and one for 02. Tell each shopper when you’ll return.'],
+  'If both rooms need help','Acknowledge both tags. Cover the clips and use one apron pocket per room. Ask a colleague to watch for new tags while you fetch the pieces.'],
  ['The size drawers','The associate matches “Silver Hoops, Lilac, L” to the pants label. She brings only the pants to Room 02, knocks and waits.',
-  'If the drawer is empty','Return the tag. Ask before offering a different cut. Note the missing size for restocking.'],
+  'If the drawer is empty','Tell her right away. If both sizes are available in another colour, ask if she’d like to try that set. Record the missing piece.'],
  ['The till','The M kurta and L pants go on one receipt. Two labels, one charge of ₹2,990.',
   'If she wants to think it over','Offer a swatch. Add sizes only if she asks. If she wants advice, write “I’d pick the tapered hem for your silver juttis.”']
 ];

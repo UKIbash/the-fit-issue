@@ -264,9 +264,9 @@ function customer(){
 function staffPanel(){
  let html='';
  if(pending()){
-   const pickNote=colourTrial?'Match both labels to this colour. Leave the '+products[colourTrial.index].colour+' set with her.':'Check the style, colour and size against the request. Leave the pieces that fit in the room.';
+   const pickNote=colourTrial?'Match both labels to this colour. Leave the '+products[colourTrial.index].colour+' set with her.':'Let her know you’ve got the request. Check the style, colour and size. Leave what fits in the room.';
    html=reqHeading()+'<h1 class="step-title">'+(stage==='asked'?'Pick '+summary(chosen):'Ready to hand over')+'</h1><p class="copy">'+product.name+' in '+product.colour+'. '+(stage==='asked'?pickNote:'Knock once. Wait for her cue, then pass the swap around the closed curtain.')+'</p>'+
-   slip(...reqLines())+quick(stage==='asked'?button('pick','Mark picked up'):button('give','Mark delivered'))+
+   '<div role="status" id="wait-reminder"></div>'+slip(...reqLines())+quick(stage==='asked'?button('pick','Mark picked up'):button('give','Mark delivered'))+
    quiet(...chosen.map(i=>small('missing'+i,'Missing '+items[i].toLowerCase())),small('shopper','Back to room'));
  }else if(stage==='review'){
    html='<span class="eyeline">Room 02</span><h1 class="step-title">Delivered</h1><p class="copy">Give her time to try the new fit. Collect only what she hands back.</p>'+slip(line(colourTrial?product.colour:'Delivered',summary(chosen)),line('Wait time',duration(elapsed)))+quick(button('shopper',colourTrial?'Compare both sets':'Compare sizes in the room'));
@@ -304,7 +304,20 @@ function draw(options={}){
  tick();
 }
 function duration(ms){let t=Math.max(0,Math.floor((ms||0)/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
-function tick(){const x=$('#clock');if(x)x.textContent=duration(Date.now()-waitStarted)}
+// Keep the original start through pickup and view changes. Only staff see the prompts.
+function tick(){
+ const x=$('#clock');if(!x)return;
+ const ms=Math.max(0,Date.now()-waitStarted);
+ const time=duration(ms);
+ if(x.textContent!==time)x.textContent=time;
+ const status=$('#wait-reminder');
+ if(!status)return;
+ const message=ms>180000?'Over three minutes. Check in now and ask if she still wants to wait.':
+   ms>=60000?'One minute has passed. Give her an update and ask a colleague to cover the other room.':'';
+ if(status.textContent===message)return;
+ status.textContent=message;
+ status.classList.toggle('notice',!!message);
+}
 function schedule(){
  clearTimeout(scheduled);
  if(!pending()||manual||view==='staff'||modal.open)return;

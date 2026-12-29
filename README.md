@@ -64,6 +64,12 @@ For the full trading day, the fitting associate and cashier keep three tallies.
 2. **Bought** counts visits that end in a purchase of a set she tried. Remove the size clips, turn one pair of tags face to face and clip them together. Carry just that pair to the till with the chosen set. Tally it once after payment. Return unpaid pairs without counting them. Staff handle the tags throughout.
 3. **Bills** counts every receipt that includes a set. A purchase without a fitting adds one bill. Two friends who each buy a set they tried and pay together add two to Bought and one to Bills.
 
+For the two service checks, the street observer moves inside at 12:30 pm and 5:30 pm. Spend 20 minutes at the edge of the fitting area, where only the tops of the tags are visible. Time each paper request from the moment its tag appears to the handover. Count one piece per tag. Finish timing every request that began in the interval, even if the handover falls outside it. Use temporary timers and keep only totals. No cameras, names, sizes or photos.
+
+Count every tag under **Asked**. A piece handed over after three minutes goes under **Late**. A tag nobody collected, a stockout or a shopper leaving without the requested piece goes under **Missing** only. If a tag turns up at reset, reconcile it with the open requests so it counts once. Repeat the observation on a matched day if the start time of a delivered request is unknown.
+
+The associate takes the first tag, confirms it quietly and asks a colleague to cover the other room while fetching the garment. In the online demo the timer starts at the tap. Switch to **Shop floor** to handle the request manually. Staff get a reminder at one minute and a second prompt after three minutes. These are trial timings. The automatic demo runs faster and contributes no data to the paper trial.
+
 At closing, record totals without names or sizes. Pool the two days in each row before calculating rates. Compare Tuesdays with Tuesdays and Saturdays with Saturdays. If a count is missing, a clip is lost or the numbers disagree, repeat on a matching day. A missing size remains part of the trial. This is an early test of the two window tags together, with no measured results yet.
 
 ## Run locally
