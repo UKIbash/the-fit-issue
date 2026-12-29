@@ -4,6 +4,12 @@ An independent fitting room concept for the BRICK & BOLD design competition. Thi
 
 ## Try it
 
+The [store trial](https://ukibash.github.io/the-fit-issue/pilot.html#evidence) connects four documented stores to the decisions in this proposal. It includes a count of comfort mentions in 170 public Silver Hoops set reviews. No raw review data is stored here.
+
+Use the [walk-through](https://ukibash.github.io/the-fit-issue/pilot.html#study) with five consenting adults and a paper model. The [two-room rehearsal](https://ukibash.github.io/the-fit-issue/pilot.html#rush) illustrates simultaneous requests. The [budget](https://ukibash.github.io/the-fit-issue/pilot.html#cost) combines supplier list prices with editable staff and contribution assumptions for eight test days in a furnished store. The [comparison](https://ukibash.github.io/the-fit-issue/pilot.html#results) starts blank. It compares Tuesdays and Saturdays separately and flags incomplete or inconsistent counts.
+
+Observations and totals only last in the open tab. Download or print them before leaving. The trial has no participant names, analytics or submission service. No physical trial results or Surma financial figures are claimed.
+
 [Try the kurta swap](https://ukibash.github.io/the-fit-issue/#kurta). In a [Silver Hoops review](https://surma.in/products/silver-hoops-kurta-set-in-blue#pdp-reviews) dated 26 August 2026, a shopper liked her L pants and wished she had chosen an M top. This proposed fitting starts with both pieces in L. Select **Request M kurta** and keep the pants on. Try reaching forward before deciding which kurta to keep. The swap is a demonstration of how staff could help.
 
 [Open the illustrated store plan](https://ukibash.github.io/the-fit-issue/#plan) and select any of the five numbers to follow a visit without a phone. See how the team would handle a busy fitting bay, a missing size or a customer who wants time to decide.

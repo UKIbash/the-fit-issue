@@ -288,6 +288,7 @@ function staffPanel(){
  html+='<div class="list"><strong>Restock list</strong>'+(missed.size?Array.from(missed.values()).map(r=>'<p>'+r.label+' × '+r.count+' / '+r.colour+'</p>').join(''):'<p>No missing sizes this session.</p>')+'</div>';
  const counts=[served+' delivered',...(unavailableCount?[unavailableCount+' unavailable']:[]),...(cancelled?[cancelled+' cancelled']:[]),...(pending()?['1 open']:[])];
  html+='<div class="list service-counts"><span>'+counts.join(', ')+'</span>'+small('mode',manual?'Turn on auto response':'Handle manually')+'</div>';
+ html+=quiet(external('./pilot.html#rush','Try two rooms','link'),external('./pilot.html#cost','Cost the trial','link'));
  return html;
 }
 function draw(options={}){
@@ -481,6 +482,7 @@ function showGuide(){
  '<div class="pocket"><img src="./assets/pocket.jpg" alt="Only the top of a yellow pants tag shows above the curtain pocket"><div><h3>Try it on paper</h3><p>Clip a size. Slide the tag in until the dark line meets the pocket edge. Is the size hidden?</p>'+
  '<label class="paper-room">Print for <select id="print-room"><option value="02">Room 02</option><option value="01">Room 01</option></select></label></div></div></div>'+
  quick(button('dismiss','Back to demo'),button('print','Print fitting kit','button secondary'))+
+ quiet(external('./pilot.html#study','Run a fitting test','link'),external('./pilot.html#evidence','Field report','link'))+
  '<p class="tip">Both roles run on your device. Sample stock only. No orders.</p>');
 }
 function showLooks(){dialog('Choose a set',products.map((p,j)=>'<button class="choice" data-look="'+j+'" aria-pressed="'+(j===pi)+'"><img src="./assets/'+p.id+'.jpg" alt=""><span><strong>'+p.name+'</strong>'+p.colour+' / '+p.price+'</span>'+(pi===j?icon('tick'):'')+'</button>').join('')+'<p class="copy">Try a kurta swap in Breezy Blue or a pants swap in the other sets. Save your fit card before changing sets.</p>')}
